@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff8ef">
+<title>Unite Naga — Everything, Nearby</title>
+<style>
+:root{--ink:#24211e;--muted:#81796f;--orange:#f26b38;--orange2:#ff925d;--cream:#fff8ef;--paper:#fff;--line:#f0e6da;--green:#287a55;--shadow:0 12px 34px rgba(75,47,24,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.topbar{position:sticky;top:0;z-index:10;background:rgba(255,248,239,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{max-width:1180px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:18px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-1px;white-space:nowrap}.brandmark{width:36px;height:36px;border-radius:13px;background:linear-gradient(145deg,var(--orange2),var(--orange));display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 6px 14px #f26b3840}.location{font-size:12px;color:var(--muted);line-height:1.35}.location b{display:block;color:var(--ink);font-size:13px}.search{flex:1;position:relative}.search input{width:100%;padding:13px 16px 13px 42px;border:1px solid var(--line);border-radius:15px;background:white;outline:none}.search input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f26b3818}.search span{position:absolute;left:15px;top:11px;font-size:18px}.navbtn{padding:11px 15px;border-radius:13px;background:white;border:1px solid var(--line);font-weight:750;color:var(--ink)}.navbtn.active{background:var(--ink);color:white;border-color:var(--ink)}.cart{background:var(--orange);color:white}.wrap{max-width:1180px;margin:auto;padding:26px 22px 60px}.hero{position:relative;overflow:hidden;min-height:245px;border-radius:27px;padding:35px 38px;background:linear-gradient(110deg,#321f19,#66341f 60%,#e66b37);color:white;display:flex;align-items:center;box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:290px;height:290px;border-radius:50%;right:8%;top:-75px;background:radial-gradient(circle,#ffb16a88,#ffb16a00 68%)}.hero-copy{position:relative;z-index:1;max-width:540px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#ffc49e;font-weight:850}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.02;letter-spacing:-2px;margin:12px 0}.hero p{color:#f8ded0;max-width:420px;line-height:1.6;margin:0 0 20px}.primary{background:var(--orange);color:white;padding:12px 18px;border-radius:13px;font-weight:800}.hero .primary{background:white;color:#8d3c20}.hero-art{position:absolute;right:8%;bottom:-15px;font-size:140px;z-index:1;filter:drop-shadow(0 12px 20px #170b0866)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:32px 0 16px}.section-head h2{margin:0;font-size:23px;letter-spacing:-.7px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}.categories{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}.cat{background:white;border:1px solid var(--line);border-radius:17px;padding:15px 8px;text-align:center;transition:.2s}.cat:hover,.cat.selected{transform:translateY(-3px);border-color:#f5a17c;box-shadow:var(--shadow)}.cat .emoji{font-size:28px;display:block;margin-bottom:8px}.cat span:last-child{font-size:12px;font-weight:750}.filters{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 13px;border-radius:30px;background:white;border:1px solid var(--line);font-size:12px;font-weight:750;color:var(--muted)}.chip.active{background:#fff0e8;color:#b94e25;border-color:#ffd0bb}.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.product{background:white;border:1px solid var(--line);border-radius:19px;overflow:hidden;transition:.2s}.product:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.photo{height:155px;display:grid;place-items:center;background:linear-gradient(135deg,#fff0e2,#fce0cc);font-size:68px;position:relative}.photo .tag{position:absolute;left:12px;top:12px;background:#fff;color:#a64a25;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:900}.product-info{padding:14px}.product-info h3{margin:0 0 5px;font-size:15px}.meta{font-size:12px;color:var(--muted)}.price-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.price{font-size:17px;font-weight:900}.add{background:#fff3eb;border:1px solid #ffd8c4;color:#c65328;border-radius:10px;padding:8px 13px;font-weight:850}.add:hover{background:var(--orange);color:white}.empty{grid-column:1/-1;background:white;border:1px dashed #e7cdbb;padding:35px;text-align:center;border-radius:18px;color:var(--muted)}.seller-panel{display:none;background:white;border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:26px;box-shadow:var(--shadow)}.seller-panel.show{display:block}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head h2{margin:0}.seller-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px}.formbox{background:#fffaf5;border:1px solid var(--line);border-radius:17px;padding:17px}.formbox h3{margin:0 0 14px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;font-weight:800;color:#665b51}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:white;outline:none}.field input:focus,.field select:focus{border-color:var(--orange)}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seller-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.mini-emoji{width:45px;height:45px;display:grid;place-items:center;border-radius:12px;background:#fff0e5;font-size:25px}.seller-item .details{flex:1;min-width:0}.seller-item b{display:block;font-size:13px}.seller-item small{color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}.smallbtn{padding:7px 9px;border-radius:9px;background:#f7eee6;font-size:11px;font-weight:800}.smallbtn.danger{background:#fff0ef;color:#bd4038}.smallbtn.good{background:#eaf6ef;color:var(--green)}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}.footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:12px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#29231f;color:white;padding:12px 18px;border-radius:12px;z-index:30;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.hide{display:none!important}
+@media(max-width:850px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(2,1fr)}.hero-art{right:1%;font-size:105px;opacity:.8}.seller-grid{grid-template-columns:1fr}.location{display:none}.nav{gap:10px}.brand{font-size:19px}}
+@media(max-width:520px){.nav{padding:11px 13px;flex-wrap:wrap}.brand{font-size:18px}.search{order:3;flex-basis:100%}.navbtn{padding:9px 10px;font-size:12px}.wrap{padding:17px 13px 45px}.hero{min-height:235px;padding:25px 22px;border-radius:22px}.hero-art{font-size:78px;right:-2%;bottom:2px;opacity:.65}.hero h1{font-size:35px}.categories{gap:8px}.cat{padding:12px 4px}.cat .emoji{font-size:25px}.cat span:last-child{font-size:10px}.products{gap:10px}.photo{height:125px;font-size:55px}.product-info{padding:11px}.product-info h3{font-size:13px}.price{font-size:15px}.section-head h2{font-size:20px}.seller-panel{padding:14px}.formrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="nav">
+  <div class="brand"><span class="brandmark">N</span>Unite Naga</div>
+  <div class="location">DELIVERING TO <b>📍 Choose your location⌄</b></div>
+  <div class="search"><span>⌕</span><input id="search" placeholder="Search food, groceries, shops and more..." /></div>
+  <button class="navbtn active" id="customerBtn" onclick="setMode('customer')">Customer</button>
+  <button class="navbtn" id="sellerBtn" onclick="setMode('seller')">Seller</button>
+  <button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy"><div class="eyebrow">YOUR TOWN. YOUR STORES. ONE PLACE.</div><h1>Everything you need,<br>closer than ever.</h1><p>Discover local favourites, everyday essentials and hidden gems from sellers around Nagaland.</p><button class="primary" onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})">Explore nearby ↗</button></div>
+    <div class="hero-art">🛍️</div>
+  </section>
+  <div class="section-head"><div><h2>What are you looking for?</h2><p>Explore a little bit of everything nearby.</p></div></div>
+  <section class="categories" id="categories"></section>
+  <section id="catalogue">
+    <div class="section-head"><div><h2>Popular near you</h2><p>Local picks, ready to discover.</p></div><div class="filters" id="filters"><button class="chip active" data-filter="all">All</button><button class="chip" data-filter="popular">Popular</button><button class="chip" data-filter="new">New</button></div></div>
+    <div class="products" id="products"></div>
+  </section>
+  <section class="seller-panel" id="sellerPanel">
+    <div class="panel-head"><div><h2>Seller studio</h2><p class="meta">Manage the items shown in your shop.</p></div><span class="eyebrow" style="color:var(--green)">● DEMO MODE</span></div>
+    <div class="seller-grid">
+      <div class="formbox">
+        <h3 id="formTitle">Add a new item</h3>
+        <form id="itemForm">
+          <input type="hidden" id="editId">
+          <div class="field"><label>Item name</label><input id="itemName" required placeholder="e.g. Smoked pork rice bowl"></div>
+          <div class="formrow">
+            <div class="field"><label>Category</label><select id="itemCategory" required></select></div>
+            <div class="field"><label>Price (₹)</label><input id="itemPrice" type="number" min="1" required placeholder="199"></div>
+          </div>
+          <div class="formrow">
+            <div class="field"><label>Emoji / photo symbol</label><input id="itemEmoji" maxlength="8" placeholder="🍜" value="🛍️"></div>
+            <div class="field"><label>Shop name</label><input id="itemShop" placeholder="Your shop"></div>
+          </div>
+          <div class="field"><label>Short description</label><input id="itemDesc" placeholder="A little detail about this item"></div>
+          <div class="formrow">
+            <div class="field"><label>Availability</label><select id="itemAvailable"><option value="yes">Available</option><option value="no">Out of stock</option></select></div>
+            <div class="field"><label>Visibility</label><select id="itemVisible"><option value="yes">Visible in store</option><option value="no">Hidden</option></select></div>
+          </div>
+          <button class="primary" type="submit" id="saveBtn">＋ Add item</button>
+          <button type="button" class="navbtn hide" id="cancelEdit" onclick="resetForm()">Cancel edit</button>
+          <p class="note">This frontend demo saves changes in this browser only. A real multi-seller store needs authentication and a shared database.</p>
+        </form>
+      </div>
+      <div class="formbox"><h3>Your inventory</h3><div id="inventory"></div></div>
+    </div>
+  </section>
+</main>
+<footer class="footer">Unite Naga · Discover and support local businesses in Nagaland.</footer>
+<div class="toast" id="toast"></div>
+<script>
+const cats=[
+ ['🍛','Food'],['🥬','Groceries'],['🍰','Bakery'],['🧋','Snacks & Drinks'],
+ ['🧴','Beauty'],['🏠','Home'],['👕','Fashion'],['📱','Electronics'],
+ ['🍼','Baby & Kids'],['🐾','Pet Supplies'],['📚','Books'],['💊','Health']
+];
+const starter=[
+ {id:1,name:'Smoked pork rice bowl',category:'Food',price:180,emoji:'🍲',shop:'Naga Kitchen',desc:'Local-style comfort food',available:true,visible:true,tag:'popular'},
+ {id:2,name:'Fresh seasonal vegetables',category:'Groceries',price:95,emoji:'🥬',shop:'Green Basket',desc:'Fresh picks from local vendors',available:true,visible:true,tag:'new'},
+ {id:3,name:'Chocolate cream pastry',category:'Bakery',price:75,emoji:'🧁',shop:'Daily Bake',desc:'Soft, fresh and delicious',available:true,visible:true,tag:'popular'},
+ {id:4,name:'Iced milk tea',category:'Snacks & Drinks',price:90,emoji:'🧋',shop:'The Sip Spot',desc:'Chilled and refreshing',available:true,visible:true,tag:'new'},
+ {id:5,name:'Daily care essentials',category:'Beauty',price:249,emoji:'🧴',shop:'Glow Corner',desc:'Everyday personal care',available:true,visible:true,tag:'popular'},
+ {id:6,name:'Minimal desk organiser',category:'Home',price:299,emoji:'🪴',shop:'Nest & Co.',desc:'Keep your space in order',available:true,visible:true,tag:'new'},
+ {id:7,name:'Everyday cotton tee',category:'Fashion',price:399,emoji:'👕',shop:'Street Thread',desc:'Comfort fit, easy style',available:true,visible:true,tag:'popular'},
+ {id:8,name:'Wireless earbuds',category:'Electronics',price:899,emoji:'🎧',shop:'Tech Point',desc:'Compact everyday audio',available:true,visible:true,tag:'new'}
+];
+let items=JSON.parse(localStorage.getItem('unite_naga_items')||'null')||starter;
+let mode='customer',category='All',filter='all',cart=[];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('unite_naga_items',JSON.stringify(items))}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function renderCats(){
+ $('categories').innerHTML=cats.map(([e,n])=>`<button class="cat ${category===n?'selected':''}" onclick="chooseCategory('${n}')"><span class="emoji">${e}</span><span>${n}</span></button>`).join('');
+ $('itemCategory').innerHTML=cats.map(([e,n])=>`<option value="${n}">${e} ${n}</option>`).join('');
+}
+function chooseCategory(c){category=category===c?'All':c;renderCats();renderProducts()}
+function renderProducts(){
+ const q=$('search').value.toLowerCase();
+ const shown=items.filter(x=>x.visible&&x.available&&(category==='All'||x.category===category)&&(filter==='all'||x.tag===filter)&&(x.name+' '+x.category+' '+x.shop+' '+x.desc).toLowerCase().includes(q));
+ $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><button class="add" onclick="addCart(${x.id})">ADD +</button></div></div></article>`).join(''):'<div class="empty">No items found here yet. Try another category or search.</div>';
+}
+function renderInventory(){
+ $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem(${x.id})">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible(${x.id})">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock(${x.id})">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem(${x.id})">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
+}
+function setMode(m){mode=m;$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller');document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller')renderInventory()}
+function addCart(id){let p=items.find(x=>x.id===id);cart.push(p);$('cartCount').textContent=cart.length;toast(p.name+' added to cart')}
+function showCart(){if(!cart.length){toast('Your cart is empty');return}let total=cart.reduce((s,x)=>s+Number(x.price),0);alert('Your demo cart\\n\\n'+cart.map(x=>x.name+' — ₹'+x.price).join('\\n')+'\\n\\nTotal: ₹'+total+'\\n\\nCheckout will be enabled after backend integration.')}
+function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
+$('itemForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let old=items.find(x=>x.id===Number(id));let obj={id:id?Number(id):Date.now(),name:$('itemName').value.trim(),category:$('itemCategory').value,price:Number($('itemPrice').value),emoji:$('itemEmoji').value.trim()||'🛍️',shop:$('itemShop').value.trim()||'Local seller',desc:$('itemDesc').value.trim(),available:$('itemAvailable').value==='yes',visible:$('itemVisible').value==='yes',tag:old?.tag||'new'};if(id){items=items.map(x=>x.id===Number(id)?obj:x);toast('Item updated')}else{items.unshift(obj);toast('Item added to your shop')}save();resetForm();renderInventory();renderProducts()});
+function editItem(id){let x=items.find(p=>p.id===id);$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
+function toggleVisible(id){items=items.map(x=>x.id===id?{...x,visible:!x.visible}:x);save();renderInventory();renderProducts()}
+function toggleStock(id){items=items.map(x=>x.id===id?{...x,available:!x.available}:x);save();renderInventory();renderProducts()}
+function removeItem(id){if(!confirm('Remove this item from your inventory?'))return;items=items.filter(x=>x.id!==id);save();renderInventory();renderProducts();toast('Item removed')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('search').addEventListener('input',renderProducts);
+$('filters').addEventListener('click',e=>{let b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
+renderCats();renderProducts();renderInventory();
+</script>
+</body>
+</html>
