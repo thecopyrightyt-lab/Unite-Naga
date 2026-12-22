@@ -107,7 +107,8 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
 <footer class="footer">Unite Naga · Discover and support local businesses in Nagaland.</footer>
 <div class="toast" id="toast"></div>
 <div class="modal-backdrop" id="settingsModal"><div class="modal"><h2>Delivery location</h2><p>Live location is required to place an order. You can browse without it, but checkout cannot continue until you grant location permission.</p><div id="locationStatus" class="meta">Location not enabled.</div><div class="modal-actions"><button class="primary" onclick="requestLocation()">Allow live location</button><button class="navbtn" onclick="closeSettings()">Close</button></div></div></div>
-<div class="modal-backdrop" id="checkoutModal"><div class="modal"><h2>Confirm your order</h2><p id="checkoutSummary"></p><div id="checkoutLocation" class="meta"></div><div class="modal-actions"><button class="primary" onclick="placeOrder()">Place order</button><button class="navbtn" onclick="openSettings()">Set location</button><button class="navbtn" onclick="closeCheckout()">Back</button></div></div></div>
+<div class="modal-backdrop" id="cartModal"><div class="modal"><h2>Your cart</h2><div id="cartLines"></div><div class="order-line"><b>Total</b><b id="cartTotal">₹0</b></div><div class="modal-actions"><button class="primary" onclick="continueToCheckout()">Continue to checkout</button><button class="navbtn" onclick="closeCart()">Keep shopping</button></div></div></div>
+<div class="modal-backdrop" id="checkoutModal"><div class="modal"><h2>Confirm your order</h2><p id="checkoutSummary"></p><div id="checkoutLocation" class="meta"></div><div class="modal-actions"><button class="primary" onclick="placeOrder()">Place demo order</button><button class="navbtn" onclick="openSettings()">Set location</button><button class="navbtn" onclick="closeCheckout()">Back</button></div></div></div>
 <script>
 const cats=[
  ['🍛','Food & Meals'],['🧵','Naga Ornaments'],['🏵️','Naga Special'],['🛒','Groceries'],['🥬','Fruits & Vegetables'],['🐟','Meat & Seafood'],['🥐','Bakery & Sweets'],['🧋','Snacks & Drinks'],
@@ -142,12 +143,19 @@ function renderCats(){
  $('itemCategory').innerHTML=cats.map(([e,n])=>`<option value="${n}">${e} ${n}</option>`).join('');
 }
 function chooseCategory(c){category=category===c?'All':c;renderCats();renderProducts()}
-function goPage(n,btn){page=n;category='All';document.querySelectorAll('.page-tab').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');$('discoverCategories').classList.toggle('hide',n!==1);$('catalogueTitle').textContent=['Discover local favourites','All Naga food items','Clothing & traditional wear','Electronics & gadgets'][n-1];$('categories').classList.toggle('hide',n!==1);renderProducts();window.scrollTo({top:0,behavior:'smooth'})}
+function goPage(n,btn){page=n;category='All';document.querySelectorAll('.page-tab').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');$('discoverCategories').classList.toggle('hide',mode==='seller'||n!==1);$('catalogueTitle').textContent=['Discover local favourites','All Naga food items','Clothing & traditional wear','Electronics & gadgets'][n-1];$('categories').classList.toggle('hide',mode==='seller'||n!==1);renderCats();renderProducts();window.scrollTo({top:0,behavior:'smooth'})}
 function openSettings(){$('settingsModal').classList.add('show');$('locationStatus').textContent=livePosition?'Live location enabled for this session.':'Location permission is required before checkout.'}
 function closeSettings(){$('settingsModal').classList.remove('show')}
 function requestLocation(){if(!navigator.geolocation){$('locationStatus').textContent='Location is not supported by this browser.';return}$('locationStatus').textContent='Requesting device permission…';navigator.geolocation.getCurrentPosition(p=>{livePosition={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy};$('locationStatus').textContent='✓ Live location received. Checkout is enabled.';toast('Delivery location enabled')},e=>{$('locationStatus').textContent=e.code===1?'Permission denied. Enable location in Android site settings, then retry.':'Could not get location. Turn on device location and retry.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 function closeCheckout(){$('checkoutModal').classList.remove('show')}
-function openCheckout(){if(!cart.length){toast('Your cart is empty');return}if(!livePosition){openSettings();toast('Allow live location before checkout');return}const total=cart.reduce((s,x)=>s+Number(x.price),0);$('checkoutSummary').textContent=cart.map(x=>x.name+' — ₹'+x.price).join(' · ')+' | Total ₹'+total;$('checkoutLocation').textContent='✓ Live location available for this session.';$('checkoutModal').classList.add('show')}
+function closeCart(){$('cartModal').classList.remove('show')}
+function renderCart(){
+ $('cartCount').textContent=cart.length;
+ $('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="order-line"><div><b>'+escapeHtml(x.name)+'</b><div class="meta">₹'+Number(x.price).toLocaleString('en-IN')+'</div></div><button class="smallbtn danger" data-remove-cart="'+i+'">Remove</button></div>').join(''):'<p class="meta">Your cart is empty.</p>';
+ $('cartTotal').textContent='₹'+cart.reduce((s,x)=>s+Number(x.price),0).toLocaleString('en-IN');
+}
+function continueToCheckout(){if(!cart.length){toast('Your cart is empty');return}closeCart();openCheckout()}
+function openCheckout(){if(!cart.length){toast('Your cart is empty');return}const total=cart.reduce((s,x)=>s+Number(x.price),0);$('checkoutSummary').textContent=cart.map(x=>x.name+' — ₹'+x.price).join(' · ')+' | Total ₹'+total;if(!livePosition){closeCheckout();openSettings();toast('Allow live location before checkout');return}$('checkoutLocation').textContent='✓ Live location available for this session.';$('checkoutModal').classList.add('show')}
 function placeOrder(){if(!livePosition){closeCheckout();openSettings();return}if(!cart.length)return;const now=Date.now();const order={id:'UN-'+now,items:cart.map(x=>({name:x.name,price:x.price})),total:cart.reduce((s,x)=>s+Number(x.price),0),createdAt:now,status:'Placed'};orders.unshift(order);localStorage.setItem('unite_naga_orders',JSON.stringify(orders));cart=[];$('cartCount').textContent='0';closeCheckout();renderOrders();toast('Demo order placed. Cancellation is available for 10 minutes.')}
 function renderOrders(){
  $('ordersList').innerHTML=orders.length?orders.map(o=>{
@@ -155,7 +163,7 @@ function renderOrders(){
   const safeStatus=escapeHtml(o.status);
   const names=(Array.isArray(o.items)?o.items:[]).map(i=>escapeHtml(i.name)).join(', ');
   const remaining=600000-(Date.now()-Number(o.createdAt||0));
-  return '<div class="order-line"><div><b>'+safeId+'</b><div class="meta">'+names+' · ₹'+Number(o.total||0).toLocaleString('en-IN')+'</div><small>'+safeStatus+'</small></div>'+(o.status==='Placed'&&remaining>0?'<button class="smallbtn danger" onclick="cancelOrder(\\''+safeId+'\\')">Cancel · '+Math.ceil(remaining/60000)+' min left</button>':o.status==='Placed'?'<span class="meta">Cancellation window ended</span>':'')+'</div>';
+  return '<div class="order-line"><div><b>'+safeId+'</b><div class="meta">'+names+' · ₹'+Number(o.total||0).toLocaleString('en-IN')+'</div><small>'+safeStatus+'</small></div>'+(o.status==='Placed'&&remaining>0?'<button class="smallbtn danger" data-cancel-order="'+safeId+'">Cancel · '+Math.ceil(remaining/60000)+' min left</button>':o.status==='Placed'?'<span class="meta">Cancellation window ended</span>':'')+'</div>';
  }).join(''):'No orders yet.';
 }
 function cancelOrder(id){const o=orders.find(x=>x.id===id);if(!o||o.status!=='Placed')return;if(Date.now()-o.createdAt>600000){toast('The 10-minute cancellation window has ended');renderOrders();return}o.status='Cancelled';localStorage.setItem('unite_naga_orders',JSON.stringify(orders));renderOrders();toast('Order cancelled. Repeated cancellations may be reviewed under the customer policy.')}
@@ -169,9 +177,9 @@ function renderProducts(){
 function renderInventory(){
  $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem(${x.id})">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible(${x.id})">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock(${x.id})">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem(${x.id})">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
 }
-function setMode(m){mode=m;$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller');document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller')renderInventory();document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
-function addCart(id){let p=items.find(x=>x.id===id);cart.push(p);$('cartCount').textContent=cart.length;toast(p.name+' added to cart')}
-function showCart(){openCheckout()}
+function setMode(m){mode=m;$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller')renderInventory();document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
+function addCart(id){let p=items.find(x=>x.id===id);if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
+function showCart(){renderCart();$('cartModal').classList.add('show')}
 function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
 $('itemForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let old=items.find(x=>x.id===Number(id));let obj={id:id?Number(id):Date.now(),name:$('itemName').value.trim(),category:$('itemCategory').value,price:Number($('itemPrice').value),emoji:$('itemEmoji').value.trim()||'🛍️',shop:$('itemShop').value.trim()||'Local seller',desc:$('itemDesc').value.trim(),image:$('itemImage')?.value.trim()||'',available:$('itemAvailable').value==='yes',visible:$('itemVisible').value==='yes',tag:old?.tag||'new'};if(id){items=items.map(x=>x.id===Number(id)?obj:x);toast('Item updated')}else{items.unshift(obj);toast('Item added to your shop')}save();resetForm();renderInventory();renderProducts()});
 function editItem(id){let x=items.find(p=>p.id===id);$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
@@ -181,7 +189,9 @@ function removeItem(id){if(!confirm('Remove this item from your inventory?'))ret
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('search').addEventListener('input',renderProducts);
 $('filters').addEventListener('click',e=>{let b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
-renderCats();renderProducts();renderInventory();renderOrders();
+$('cartLines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-cart]');if(!b)return;cart.splice(Number(b.dataset.removeCart),1);renderCart()});
+$('ordersList').addEventListener('click',e=>{const b=e.target.closest('[data-cancel-order]');if(b)cancelOrder(b.dataset.cancelOrder)});
+renderCats();renderProducts();renderInventory();renderOrders();renderCart();
 </script>
 </body>
 </html>
