@@ -55,11 +55,11 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
 <body>
 <header class="topbar"><div class="nav">
   <div class="brand"><span class="brandmark">N</span>Unite Naga</div>
-  <div class="location">DELIVERING TO <b>📍 Choose your location⌄</b></div>
+  <button class="location" style="border:0;background:transparent;text-align:left;cursor:pointer" onclick="openSettings()">DELIVERING TO <b>📍 Choose your location⌄</b></button>
   <div class="search"><span>⌕</span><input id="search" placeholder="Search food, groceries, shops and more..." /></div>
   <button class="navbtn active" id="customerBtn" onclick="setMode('customer')">Customer</button>
   <button class="navbtn" id="sellerBtn" onclick="setMode('seller')">Seller</button>
-  <button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
+  <button class="navbtn" onclick="showOrders()">My orders</button><button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
 </div></header>
 <main class="wrap">
 <nav class="page-tabs" aria-label="Marketplace pages"><button class="page-tab active" onclick="goPage(1,this)">01 · Discover</button><button class="page-tab" onclick="goPage(2,this)">02 · Naga Food</button><button class="page-tab" onclick="goPage(3,this)">03 · Clothing</button><button class="page-tab" onclick="goPage(4,this)">04 · Electronics</button></nav>
@@ -180,6 +180,7 @@ function renderInventory(){
 function setMode(m){mode=m;$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller')renderInventory();document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
 function addCart(id){let p=items.find(x=>x.id===id);if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
+function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');renderOrders();$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'})}
 function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
 $('itemForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let old=items.find(x=>x.id===Number(id));let obj={id:id?Number(id):Date.now(),name:$('itemName').value.trim(),category:$('itemCategory').value,price:Number($('itemPrice').value),emoji:$('itemEmoji').value.trim()||'🛍️',shop:$('itemShop').value.trim()||'Local seller',desc:$('itemDesc').value.trim(),image:$('itemImage')?.value.trim()||'',available:$('itemAvailable').value==='yes',visible:$('itemVisible').value==='yes',tag:old?.tag||'new'};if(id){items=items.map(x=>x.id===Number(id)?obj:x);toast('Item updated')}else{items.unshift(obj);toast('Item added to your shop')}save();resetForm();renderInventory();renderProducts()});
 function editItem(id){let x=items.find(p=>p.id===id);$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
