@@ -11,7 +11,36 @@
 @media(max-width:850px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(2,1fr)}.hero-art{right:1%;font-size:105px;opacity:.8}.seller-grid{grid-template-columns:1fr}.location{display:none}.nav{gap:10px}.brand{font-size:19px}}
 @media(max-width:520px){.nav{padding:11px 13px;flex-wrap:wrap}.brand{font-size:18px}.search{order:3;flex-basis:100%}.navbtn{padding:9px 10px;font-size:12px}.wrap{padding:17px 13px 45px}.hero{min-height:235px;padding:25px 22px;border-radius:22px}.hero-art{font-size:78px;right:-2%;bottom:2px;opacity:.65}.hero h1{font-size:35px}.categories{gap:8px}.cat{padding:12px 4px}.cat .emoji{font-size:25px}.cat span:last-child{font-size:10px}.products{gap:10px}.photo{height:125px;font-size:55px}.product-info{padding:11px}.product-info h3{font-size:13px}.price{font-size:15px}.section-head h2{font-size:20px}.seller-panel{padding:14px}.formrow{grid-template-columns:1fr}}
 </style>
-</head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>
+/* Unite Naga premium marketplace refresh */
+:root{--ink:#201d1a;--muted:#82786f;--orange:#f36b3f;--orange2:#ff9a67;--cream:#fff8f1;--paper:#fff;--line:#eee4da;--green:#27845d;--shadow:0 18px 50px rgba(55,35,20,.09)}
+body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui,sans-serif}
+.topbar{background:#fffaf5ed;border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.nav{min-height:78px;gap:20px}.brand{font-family:Manrope,sans-serif;font-size:23px}.brandmark{width:39px;height:39px;border-radius:14px;background:linear-gradient(145deg,#ff9a67,#ed5a32);box-shadow:0 8px 20px #e96b3b42}
+.search input{height:46px;border-radius:14px;border-color:var(--line);background:#fff}
+.navbtn{border-radius:13px;padding:11px 15px}.navbtn.active{background:var(--ink);border-color:var(--ink)}
+.cart{background:var(--orange);border-color:var(--orange)}
+.wrap{padding-top:28px}.hero{min-height:330px;border-radius:30px;padding:45px 52px;background:linear-gradient(105deg,#211e1b 0%,#39251f 48%,#9b482b 100%);box-shadow:var(--shadow)}
+.hero:after{width:480px;height:480px;right:7%;top:-100px;background:radial-gradient(circle,#ffb17a55,transparent 68%)}
+.hero h1{font-family:Manrope,sans-serif;font-size:clamp(38px,5vw,62px);letter-spacing:-2.8px}
+.hero p{color:#f2d9ce;line-height:1.7}.eyebrow{color:#ffc09e;letter-spacing:2.4px}
+.hero-art{font-size:150px;right:8%;filter:drop-shadow(0 15px 25px #140b0870)}
+.primary{border-radius:13px;padding:13px 19px;background:#fff;color:#9d4528}
+.section-head h2{font-family:Manrope,sans-serif;font-size:23px;letter-spacing:-.8px}
+.categories{grid-template-columns:repeat(6,1fr);gap:11px}
+.cat{border-radius:18px;padding:15px 8px;background:#fff;box-shadow:0 4px 15px #40261306}
+.cat .emoji{font-size:28px}.cat:hover,.cat.selected{transform:translateY(-3px);border-color:#f2a17f;box-shadow:var(--shadow)}
+.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.product{border-radius:19px;box-shadow:0 4px 15px #40261306}.product:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.photo{height:175px;background:linear-gradient(135deg,#fff0e5,#f5d9c8)}
+.product-info{padding:14px}.product-info h3{font-family:Manrope,sans-serif;font-weight:800}
+.add{border-radius:10px;padding:8px 13px}.seller-panel{border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.formbox{background:#fffaf5;border-radius:18px}.field input,.field select,.field textarea{border-radius:11px;padding:11px 12px}
+.seller-item{padding:13px 0}.smallbtn{border-radius:9px;padding:7px 9px}
+.footer{padding:26px}.toast{border-radius:13px}
+@media(max-width:850px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:28px 24px;min-height:300px}.hero h1{font-size:39px}}
+@media(max-width:520px){.nav{padding:11px 13px}.wrap{padding:17px 13px 45px}.hero{border-radius:23px}.hero h1{font-size:35px}.photo{height:130px}.seller-panel{padding:14px}}
+</style></head>
 <body>
 <header class="topbar"><div class="nav">
   <div class="brand"><span class="brandmark">N</span>Unite Naga</div>
@@ -48,7 +77,7 @@
             <div class="field"><label>Emoji / photo symbol</label><input id="itemEmoji" maxlength="8" placeholder="🍜" value="🛍️"></div>
             <div class="field"><label>Shop name</label><input id="itemShop" placeholder="Your shop"></div>
           </div>
-          <div class="field"><label>Short description</label><input id="itemDesc" placeholder="A little detail about this item"></div>
+          <div class="field"><label>Product photo URL (optional)</label><input id="itemImage" type="url" placeholder="https://..."></div><div class="field"><label>Short description</label><input id="itemDesc" placeholder="A little detail about this item"></div>
           <div class="formrow">
             <div class="field"><label>Availability</label><select id="itemAvailable"><option value="yes">Available</option><option value="no">Out of stock</option></select></div>
             <div class="field"><label>Visibility</label><select id="itemVisible"><option value="yes">Visible in store</option><option value="no">Hidden</option></select></div>
@@ -66,19 +95,23 @@
 <div class="toast" id="toast"></div>
 <script>
 const cats=[
- ['🍛','Food'],['🥬','Groceries'],['🍰','Bakery'],['🧋','Snacks & Drinks'],
- ['🧴','Beauty'],['🏠','Home'],['👕','Fashion'],['📱','Electronics'],
- ['🍼','Baby & Kids'],['🐾','Pet Supplies'],['📚','Books'],['💊','Health']
+ ['🍛','Food & Meals'],['🛒','Groceries'],['🥬','Fruits & Vegetables'],['🐟','Meat & Seafood'],['🥐','Bakery & Sweets'],['🧋','Snacks & Drinks'],
+ ['💊','Pharmacy & Health'],['🧴','Beauty & Personal Care'],['👕','Fashion & Clothing'],['🎧','Electronics'],['🏠','Home & Kitchen'],['🧸','Baby & Kids'],
+ ['🐾','Pet Supplies'],['📚','Books & Stationery'],['⚽','Sports & Fitness'],['🎁','Gifts & Flowers'],['🪑','Furniture'],['🧰','Local Services']
 ];
 const starter=[
- {id:1,name:'Smoked pork rice bowl',category:'Food',price:180,emoji:'🍲',shop:'Naga Kitchen',desc:'Local-style comfort food',available:true,visible:true,tag:'popular'},
- {id:2,name:'Fresh seasonal vegetables',category:'Groceries',price:95,emoji:'🥬',shop:'Green Basket',desc:'Fresh picks from local vendors',available:true,visible:true,tag:'new'},
- {id:3,name:'Chocolate cream pastry',category:'Bakery',price:75,emoji:'🧁',shop:'Daily Bake',desc:'Soft, fresh and delicious',available:true,visible:true,tag:'popular'},
- {id:4,name:'Iced milk tea',category:'Snacks & Drinks',price:90,emoji:'🧋',shop:'The Sip Spot',desc:'Chilled and refreshing',available:true,visible:true,tag:'new'},
- {id:5,name:'Daily care essentials',category:'Beauty',price:249,emoji:'🧴',shop:'Glow Corner',desc:'Everyday personal care',available:true,visible:true,tag:'popular'},
- {id:6,name:'Minimal desk organiser',category:'Home',price:299,emoji:'🪴',shop:'Nest & Co.',desc:'Keep your space in order',available:true,visible:true,tag:'new'},
- {id:7,name:'Everyday cotton tee',category:'Fashion',price:399,emoji:'👕',shop:'Street Thread',desc:'Comfort fit, easy style',available:true,visible:true,tag:'popular'},
- {id:8,name:'Wireless earbuds',category:'Electronics',price:899,emoji:'🎧',shop:'Tech Point',desc:'Compact everyday audio',available:true,visible:true,tag:'new'}
+ {id:101,name:'Naga smoked pork',category:'Food & Meals',price:220,emoji:'🍖',shop:'Local Kitchen',desc:'A local favourite, prepared fresh',available:true,visible:true,tag:'popular'},
+ {id:102,name:'Fresh seasonal vegetables',category:'Fruits & Vegetables',price:95,emoji:'🥬',shop:'Green Basket',desc:'Fresh picks from local growers',available:true,visible:true,tag:'new'},
+ {id:103,name:'Daily grocery essentials',category:'Groceries',price:299,emoji:'🛒',shop:'Neighbourhood Mart',desc:'Everyday staples for your home',available:true,visible:true,tag:'popular'},
+ {id:104,name:'Chocolate cream pastry',category:'Bakery & Sweets',price:85,emoji:'🧁',shop:'Daily Bake',desc:'Soft, fresh and made with care',available:true,visible:true,tag:'new'},
+ {id:105,name:'Iced milk tea',category:'Snacks & Drinks',price:90,emoji:'🧋',shop:'The Sip Spot',desc:'Chilled and refreshing',available:true,visible:true,tag:'popular'},
+ {id:106,name:'Everyday skincare set',category:'Beauty & Personal Care',price:349,emoji:'🧴',shop:'Glow Corner',desc:'Simple personal care essentials',available:true,visible:true,tag:'new'},
+ {id:107,name:'Everyday cotton tee',category:'Fashion & Clothing',price:399,emoji:'👕',shop:'Street Thread',desc:'Comfort fit, easy everyday style',available:true,visible:true,tag:'popular'},
+ {id:108,name:'Wireless earbuds',category:'Electronics',price:899,emoji:'🎧',shop:'Tech Point',desc:'Compact everyday audio',available:true,visible:true,tag:'new'},
+ {id:109,name:'Minimal desk organiser',category:'Home & Kitchen',price:299,emoji:'🪴',shop:'Nest & Co.',desc:'A tidy home for your essentials',available:true,visible:true,tag:'popular'},
+ {id:110,name:'Pet food pack',category:'Pet Supplies',price:249,emoji:'🐾',shop:'Happy Paws',desc:'An everyday pet essential',available:true,visible:true,tag:'new'},
+ {id:111,name:'Notebook & pen set',category:'Books & Stationery',price:129,emoji:'📓',shop:'Paper Trail',desc:'For notes, plans and new ideas',available:true,visible:true,tag:'popular'},
+ {id:112,name:'Fresh flower bunch',category:'Gifts & Flowers',price:299,emoji:'💐',shop:'Bloom House',desc:'A thoughtful little gift',available:true,visible:true,tag:'new'}
 ];
 let items=JSON.parse(localStorage.getItem('unite_naga_items')||'null')||starter;
 let mode='customer',category='All',filter='all',cart=[];
@@ -93,7 +126,7 @@ function chooseCategory(c){category=category===c?'All':c;renderCats();renderProd
 function renderProducts(){
  const q=$('search').value.toLowerCase();
  const shown=items.filter(x=>x.visible&&x.available&&(category==='All'||x.category===category)&&(filter==='all'||x.tag===filter)&&(x.name+' '+x.category+' '+x.shop+' '+x.desc).toLowerCase().includes(q));
- $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><button class="add" onclick="addCart(${x.id})">ADD +</button></div></div></article>`).join(''):'<div class="empty">No items found here yet. Try another category or search.</div>';
+ $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${x.image?`<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.name)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">`:escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><button class="add" onclick="addCart(${x.id})">ADD +</button></div></div></article>`).join(''):'<div class="empty">No items found here yet. Try another category or search.</div>';
 }
 function renderInventory(){
  $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem(${x.id})">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible(${x.id})">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock(${x.id})">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem(${x.id})">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
@@ -101,9 +134,9 @@ function renderInventory(){
 function setMode(m){mode=m;$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller');document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller')renderInventory()}
 function addCart(id){let p=items.find(x=>x.id===id);cart.push(p);$('cartCount').textContent=cart.length;toast(p.name+' added to cart')}
 function showCart(){if(!cart.length){toast('Your cart is empty');return}let total=cart.reduce((s,x)=>s+Number(x.price),0);alert('Your demo cart\\n\\n'+cart.map(x=>x.name+' — ₹'+x.price).join('\\n')+'\\n\\nTotal: ₹'+total+'\\n\\nCheckout will be enabled after backend integration.')}
-function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
-$('itemForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let old=items.find(x=>x.id===Number(id));let obj={id:id?Number(id):Date.now(),name:$('itemName').value.trim(),category:$('itemCategory').value,price:Number($('itemPrice').value),emoji:$('itemEmoji').value.trim()||'🛍️',shop:$('itemShop').value.trim()||'Local seller',desc:$('itemDesc').value.trim(),available:$('itemAvailable').value==='yes',visible:$('itemVisible').value==='yes',tag:old?.tag||'new'};if(id){items=items.map(x=>x.id===Number(id)?obj:x);toast('Item updated')}else{items.unshift(obj);toast('Item added to your shop')}save();resetForm();renderInventory();renderProducts()});
-function editItem(id){let x=items.find(p=>p.id===id);$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
+function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
+$('itemForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let old=items.find(x=>x.id===Number(id));let obj={id:id?Number(id):Date.now(),name:$('itemName').value.trim(),category:$('itemCategory').value,price:Number($('itemPrice').value),emoji:$('itemEmoji').value.trim()||'🛍️',shop:$('itemShop').value.trim()||'Local seller',desc:$('itemDesc').value.trim(),image:$('itemImage')?.value.trim()||'',available:$('itemAvailable').value==='yes',visible:$('itemVisible').value==='yes',tag:old?.tag||'new'};if(id){items=items.map(x=>x.id===Number(id)?obj:x);toast('Item updated')}else{items.unshift(obj);toast('Item added to your shop')}save();resetForm();renderInventory();renderProducts()});
+function editItem(id){let x=items.find(p=>p.id===id);$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
 function toggleVisible(id){items=items.map(x=>x.id===id?{...x,visible:!x.visible}:x);save();renderInventory();renderProducts()}
 function toggleStock(id){items=items.map(x=>x.id===id?{...x,available:!x.available}:x);save();renderInventory();renderProducts()}
 function removeItem(id){if(!confirm('Remove this item from your inventory?'))return;items=items.filter(x=>x.id!==id);save();renderInventory();renderProducts();toast('Item removed')}
