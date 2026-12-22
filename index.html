@@ -149,7 +149,15 @@ function requestLocation(){if(!navigator.geolocation){$('locationStatus').textCo
 function closeCheckout(){$('checkoutModal').classList.remove('show')}
 function openCheckout(){if(!cart.length){toast('Your cart is empty');return}if(!livePosition){openSettings();toast('Allow live location before checkout');return}const total=cart.reduce((s,x)=>s+Number(x.price),0);$('checkoutSummary').textContent=cart.map(x=>x.name+' — ₹'+x.price).join(' · ')+' | Total ₹'+total;$('checkoutLocation').textContent='✓ Live location available for this session.';$('checkoutModal').classList.add('show')}
 function placeOrder(){if(!livePosition){closeCheckout();openSettings();return}if(!cart.length)return;const now=Date.now();const order={id:'UN-'+now,items:cart.map(x=>({name:x.name,price:x.price})),total:cart.reduce((s,x)=>s+Number(x.price),0),createdAt:now,status:'Placed'};orders.unshift(order);localStorage.setItem('unite_naga_orders',JSON.stringify(orders));cart=[];$('cartCount').textContent='0';closeCheckout();renderOrders();toast('Demo order placed. Cancellation is available for 10 minutes.')}
-function renderOrders(){$('ordersList').innerHTML=orders.length?orders.map(o=>{const remaining=600000-(Date.now()-o.createdAt);return '<div class="order-line"><div><b>'+o.id+'</b><div class="meta">'+o.items.map(i=>i.name).join(', ')+' · ₹'+o.total+'</div><small>'+o.status+'</small></div>'+(o.status==='Placed'&&remaining>0?'<button class="smallbtn danger" onclick="cancelOrder(\''+o.id+'\')">Cancel · '+Math.ceil(remaining/60000)+' min left</button>':o.status==='Placed'?'<span class="meta">Cancellation window ended</span>':'')+'</div>'}).join(''):'No orders yet.'}
+function renderOrders(){
+ $('ordersList').innerHTML=orders.length?orders.map(o=>{
+  const safeId=escapeHtml(o.id);
+  const safeStatus=escapeHtml(o.status);
+  const names=(Array.isArray(o.items)?o.items:[]).map(i=>escapeHtml(i.name)).join(', ');
+  const remaining=600000-(Date.now()-Number(o.createdAt||0));
+  return '<div class="order-line"><div><b>'+safeId+'</b><div class="meta">'+names+' · ₹'+Number(o.total||0).toLocaleString('en-IN')+'</div><small>'+safeStatus+'</small></div>'+(o.status==='Placed'&&remaining>0?'<button class="smallbtn danger" onclick="cancelOrder(\\''+safeId+'\\')">Cancel · '+Math.ceil(remaining/60000)+' min left</button>':o.status==='Placed'?'<span class="meta">Cancellation window ended</span>':'')+'</div>';
+ }).join(''):'No orders yet.';
+}
 function cancelOrder(id){const o=orders.find(x=>x.id===id);if(!o||o.status!=='Placed')return;if(Date.now()-o.createdAt>600000){toast('The 10-minute cancellation window has ended');renderOrders();return}o.status='Cancelled';localStorage.setItem('unite_naga_orders',JSON.stringify(orders));renderOrders();toast('Order cancelled. Repeated cancellations may be reviewed under the customer policy.')}
 
 function renderProducts(){
