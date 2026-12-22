@@ -51,6 +51,14 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
 .footer{padding:26px}.toast{border-radius:13px}
 @media(max-width:850px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:28px 24px;min-height:300px}.hero h1{font-size:39px}}
 @media(max-width:520px){.nav{padding:11px 13px}.wrap{padding:17px 13px 45px}.hero{border-radius:23px}.hero h1{font-size:35px}.photo{height:130px}.seller-panel{padding:14px}}
+/* A.N.G.H. AI experience */
+.angh-fab{position:fixed;right:22px;bottom:22px;z-index:25;width:58px;height:58px;border-radius:20px;background:linear-gradient(145deg,#ff9b68,#e95731);color:#fff;font-size:27px;box-shadow:0 12px 32px #9f492f55;border:2px solid #fff8}
+.angh-overlay{display:none;position:fixed;inset:0;z-index:80;background:#17120fe8;backdrop-filter:blur(12px);padding:18px;align-items:center;justify-content:center}.angh-overlay.open{display:flex}
+.angh-window{width:min(100%,850px);height:min(90dvh,850px);background:#fffaf5;border:1px solid #ffffff35;border-radius:26px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 100px #0008}
+.angh-head{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line);background:#fffdf9}.angh-back{width:38px;height:38px;border-radius:12px;background:#f5eee7;font-size:20px;color:var(--ink)}.angh-orb,.angh-large-orb{display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#ffc99d,#f16c40 60%,#8d3827);color:#fff;box-shadow:0 7px 22px #ed744b55}.angh-orb{width:42px;height:42px;border-radius:15px;font-size:22px}.angh-identity{display:grid;gap:2px;flex:1}.angh-identity b{font:800 16px Manrope,sans-serif}.angh-identity small{color:var(--muted);font-size:11px}.angh-status{font-size:9px;letter-spacing:1.3px;color:#a44b2b;font-weight:900;background:#fff0e7;padding:7px 9px;border-radius:20px}
+.angh-welcome{padding:35px 25px 24px;text-align:center;overflow:auto}.angh-large-orb{width:65px;height:65px;border-radius:23px;margin:0 auto 16px;font-size:34px}.angh-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#c25a34}.angh-welcome h2{font:850 clamp(24px,4vw,34px) Manrope,sans-serif;letter-spacing:-1.2px;margin:10px 0}.angh-welcome p{max-width:490px;margin:0 auto;color:var(--muted);font-size:13px;line-height:1.6}.angh-prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:540px;margin:24px auto 0}.angh-prompts button{text-align:left;background:#fff;border:1px solid var(--line);padding:13px;border-radius:14px;font-size:12px;font-weight:750;color:#51463d}.angh-prompts button:hover{border-color:#f1a17e;background:#fff5ef}
+.angh-messages{display:none;flex:1;overflow:auto;padding:22px clamp(14px,5vw,48px);gap:16px;flex-direction:column}.angh-messages.active{display:flex}.angh-msg{max-width:88%;padding:13px 16px;border-radius:17px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.angh-msg.user{align-self:flex-end;background:#29231f;color:#fff;border-bottom-right-radius:5px}.angh-msg.assistant{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:5px}.angh-msg.error{border-color:#f1b8aa;background:#fff4f1}.angh-typing{color:var(--muted);font-size:12px;padding:5px 2px}.angh-composer{padding:13px 18px 15px;border-top:1px solid var(--line);background:#fffdf9}.angh-input-wrap{display:flex;align-items:flex-end;gap:10px;background:#fff;border:1px solid #e9ddd1;border-radius:17px;padding:8px 9px 8px 14px}.angh-input-wrap:focus-within{border-color:#ee936e;box-shadow:0 0 0 3px #f26b3815}.angh-input-wrap textarea{resize:none;max-height:120px;flex:1;border:0;outline:0;background:transparent;padding:8px 0;font-size:14px;color:var(--ink)}.angh-input-wrap button{width:39px;height:39px;border-radius:12px;background:var(--orange);color:#fff;font-size:22px;font-weight:900}.angh-input-wrap button:disabled{opacity:.45}.angh-composer>small{display:block;text-align:center;color:#988d83;font-size:10px;margin-top:9px}
+@media(max-width:600px){.angh-fab{right:14px;bottom:14px;width:54px;height:54px}.angh-overlay{padding:0}.angh-window{height:100dvh;width:100%;border-radius:0}.angh-head{padding:13px}.angh-welcome{padding:30px 18px}.angh-prompts{gap:8px}.angh-prompts button{padding:11px;font-size:11px}.angh-messages{padding:16px}.angh-msg{max-width:94%}.angh-composer{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}}
 </style></head>
 <body>
 <header class="topbar"><div class="nav">
@@ -59,7 +67,7 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
   <div class="search"><span>⌕</span><input id="search" placeholder="Search food, groceries, shops and more..." /></div>
   <button class="navbtn active" id="customerBtn" onclick="setMode('customer')">Customer</button>
   <button class="navbtn" id="sellerBtn" onclick="setMode('seller')">Seller</button>
-  <button class="navbtn" onclick="showOrders()">My orders</button><button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
+  <button class="navbtn" onclick="showOrders()">My orders</button><button class="navbtn" onclick="openAngh()">✦ A.N.G.H. AI</button><button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
 </div></header>
 <main class="wrap">
 <nav class="page-tabs" aria-label="Marketplace pages"><button class="page-tab active" onclick="goPage(1,this)">01 · Discover</button><button class="page-tab" onclick="goPage(2,this)">02 · Naga Food</button><button class="page-tab" onclick="goPage(3,this)">03 · Clothing</button><button class="page-tab" onclick="goPage(4,this)">04 · Electronics</button></nav>
@@ -106,6 +114,8 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
 </main>
 <footer class="footer">Unite Naga · Discover and support local businesses in Nagaland.</footer>
 <div class="toast" id="toast"></div>
+<button class="angh-fab" onclick="openAngh()" aria-label="Open A.N.G.H. AI">✦</button>
+<div class="angh-overlay" id="anghOverlay" aria-hidden="true"><section class="angh-window" role="dialog" aria-modal="true" aria-label="A.N.G.H. AI assistant"><header class="angh-head"><button class="angh-back" onclick="closeAngh()" aria-label="Close assistant">←</button><div class="angh-orb">✦</div><div class="angh-identity"><b>A.N.G.H. AI</b><small>Your intelligent Unite Naga assistant</small></div><span class="angh-status">AI ASSISTANT</span></header><div class="angh-welcome" id="anghWelcome"><div class="angh-large-orb">✦</div><div class="angh-kicker">UNITE NAGA INTELLIGENCE</div><h2>How can I help you today?</h2><p>Ask questions, explore local products, plan your shopping or get help using Unite Naga.</p><div class="angh-prompts"><button onclick="useAnghPrompt('Find Naga products and local specialities')">⌕ Find Naga products</button><button onclick="useAnghPrompt('Help me compare products in the marketplace')">⇄ Compare products</button><button onclick="useAnghPrompt('How can I manage my shop on Unite Naga?')">▦ Help with my shop</button><button onclick="useAnghPrompt('How do orders and delivery work?')">↗ Orders & delivery</button></div></div><div class="angh-messages" id="anghMessages" aria-live="polite"></div><div class="angh-composer"><div class="angh-input-wrap"><textarea id="anghInput" rows="1" maxlength="2000" placeholder="Message A.N.G.H. AI..." onkeydown="anghKeydown(event)"></textarea><button id="anghSend" onclick="sendAngh()" aria-label="Send message">↑</button></div><small>AI can make mistakes. Verify important order and seller information.</small></div></section></div>
 <div class="modal-backdrop" id="settingsModal"><div class="modal"><h2>Delivery location</h2><p>Live location is required to place an order. You can browse without it, but checkout cannot continue until you grant location permission.</p><div id="locationStatus" class="meta">Location not enabled.</div><div class="modal-actions"><button class="primary" onclick="requestLocation()">Allow live location</button><button class="navbtn" onclick="closeSettings()">Close</button></div></div></div>
 <div class="modal-backdrop" id="cartModal"><div class="modal"><h2>Your cart</h2><div id="cartLines"></div><div class="order-line"><b>Total</b><b id="cartTotal">₹0</b></div><div class="modal-actions"><button class="primary" onclick="continueToCheckout()">Continue to checkout</button><button class="navbtn" onclick="closeCart()">Keep shopping</button></div></div></div>
 <div class="modal-backdrop" id="checkoutModal"><div class="modal"><h2>Confirm your order</h2><p id="checkoutSummary"></p><div id="checkoutLocation" class="meta"></div><div class="modal-actions"><button class="primary" onclick="placeOrder()">Place demo order</button><button class="navbtn" onclick="openSettings()">Set location</button><button class="navbtn" onclick="closeCheckout()">Back</button></div></div></div>
@@ -192,6 +202,28 @@ $('search').addEventListener('input',renderProducts);
 $('filters').addEventListener('click',e=>{let b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
 $('cartLines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-cart]');if(!b)return;cart.splice(Number(b.dataset.removeCart),1);renderCart()});
 $('ordersList').addEventListener('click',e=>{const b=e.target.closest('[data-cancel-order]');if(b)cancelOrder(b.dataset.cancelOrder)});
+
+let anghHistory=[],anghBusy=false;
+function openAngh(){const el=$('anghOverlay');el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>$('anghInput').focus(),80)}
+function closeAngh(){$('anghOverlay').classList.remove('open');$('anghOverlay').setAttribute('aria-hidden','true');document.body.style.overflow=''}
+function useAnghPrompt(text){$('anghInput').value=text;sendAngh()}
+function anghKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAngh()}}
+function anghBubble(role,text,extra=''){const node=document.createElement('div');node.className='angh-msg '+role+(extra?' '+extra:'');node.textContent=text;$('anghMessages').appendChild(node);$('anghMessages').scrollTop=$('anghMessages').scrollHeight;return node}
+async function sendAngh(){
+ const input=$('anghInput'),message=input.value.trim();if(!message||anghBusy)return;
+ $('anghWelcome').style.display='none';$('anghMessages').classList.add('active');anghBubble('user',message);input.value='';anghBusy=true;$('anghSend').disabled=true;
+ const typing=anghBubble('assistant','A.N.G.H. is thinking…','angh-typing');
+ try{
+  const context=items.filter(x=>x.visible&&x.available).slice(0,60).map(x=>({name:x.name,category:x.category,price:x.price,shop:x.shop}));
+  const response=await fetch('/api/angh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:anghHistory.slice(-10),marketplace:context})});
+  const data=await response.json().catch(()=>({}));typing.remove();
+  if(!response.ok){anghBubble('assistant',data.error||'A.N.G.H. AI is not connected yet. Secure API setup is required.','error');}
+  else{const answer=data.reply||'I could not create a response. Please try again.';anghBubble('assistant',answer);anghHistory.push({role:'user',content:message},{role:'assistant',content:answer});anghHistory=anghHistory.slice(-12);}
+ }catch(err){typing.remove();anghBubble('assistant','I cannot reach the A.N.G.H. AI service right now. Please try again later.','error');}
+ finally{anghBusy=false;$('anghSend').disabled=false;input.focus()}
+}
+$('anghOverlay').addEventListener('click',e=>{if(e.target===$('anghOverlay'))closeAngh()});
+
 renderCats();renderProducts();renderInventory();renderOrders();renderCart();
 </script>
 </body>
