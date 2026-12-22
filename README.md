@@ -30,18 +30,26 @@ Our mission is to help local businesses grow while making shopping easier and mo
 - Manage shop availability.
 
 ### 📦 Product Categories
-- Food
+- Food & Meals
 - Groceries
-- Bakery
+- Fruits & Vegetables
+- Meat & Seafood
+- Bakery & Sweets
 - Snacks & Drinks
-- Beauty
-- Home & Living
-- Fashion
+- Pharmacy & Health
+- Beauty & Personal Care
+- Fashion & Clothing
 - Electronics
+- Home & Kitchen
 - Baby & Kids
 - Pet Supplies
-- Books
-- Health
+- Books & Stationery
+- Sports & Fitness
+- Gifts & Flowers
+- Furniture
+- Local Services
+
+Sellers choose which products to list in their own shops. Customers only see listings that are visible, in stock, and from an open shop.
 
 ---
 
@@ -50,7 +58,7 @@ Our mission is to help local businesses grow while making shopping easier and mo
 - Modern and responsive interface.
 - Mobile-friendly experience.
 - Clean shopping layout.
-- Warm orange and cream theme.
+- Premium warm cream, charcoal and orange visual identity.\n- Editorial hero section, refined cards, and responsive category browsing.
 - Designed for customers and local sellers.
 
 ---
