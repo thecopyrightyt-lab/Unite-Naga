@@ -80,23 +80,26 @@ alter table public.shops enable row level security;
 alter table public.shop_memberships enable row level security;
 alter table public.products enable row level security;
 
--- Owners can see their own shops. Customers can only see shops with a live membership.
+-- SECURITY DEFINER helpers prevent recursive RLS evaluation between tables.
+create or replace function public.unite_naga_is_shop_owner(p_shop_id uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as 'select exists (select 1 from public.shops s where s.id = p_shop_id and s.owner_id = auth.uid())';
+
+create or replace function public.unite_naga_shop_is_paid(p_shop_id uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as 'select exists (select 1 from public.shops s join public.shop_memberships m on m.shop_id = s.id where s.id = p_shop_id and s.is_active = true and m.status = ''active'' and m.current_period_end > now())';
+
+revoke all on function public.unite_naga_is_shop_owner(uuid) from public;
+revoke all on function public.unite_naga_shop_is_paid(uuid) from public;
+grant execute on function public.unite_naga_is_shop_owner(uuid) to anon, authenticated;
+grant execute on function public.unite_naga_shop_is_paid(uuid) to anon, authenticated;
+
 drop policy if exists "shops_owner_or_active_public_read" on public.shops;
 create policy "shops_owner_or_active_public_read"
-on public.shops for select
-to anon, authenticated
-using (
-  owner_id = (select auth.uid())
-  or (
-    is_active = true
-    and exists (
-      select 1 from public.shop_memberships m
-      where m.shop_id = shops.id
-        and m.status = 'active'
-        and m.current_period_end > now()
-    )
-  )
-);
+on public.shops for select to anon, authenticated
+using (public.unite_naga_is_shop_owner(id) or public.unite_naga_shop_is_paid(id));
 
 drop policy if exists "shops_owner_insert" on public.shops;
 create policy "shops_owner_insert"
@@ -117,76 +120,34 @@ drop policy if exists "membership_owner_read" on public.shop_memberships;
 create policy "membership_owner_read"
 on public.shop_memberships for select
 to authenticated
-using (
-  exists (
-    select 1 from public.shops s
-    where s.id = shop_memberships.shop_id
-      and s.owner_id = (select auth.uid())
-  )
-);
+using (public.unite_naga_is_shop_owner(shop_id));
 
 -- Public product catalogue only exposes available items from currently paid shops.
 drop policy if exists "products_public_active_shop_read" on public.products;
 create policy "products_public_active_shop_read"
 on public.products for select
 to anon, authenticated
-using (
-  is_visible = true
-  and is_available = true
-  and exists (
-    select 1
-    from public.shops s
-    join public.shop_memberships m on m.shop_id = s.id
-    where s.id = products.shop_id
-      and s.is_active = true
-      and m.status = 'active'
-      and m.current_period_end > now()
-  )
-);
+using (is_visible = true and is_available = true and public.unite_naga_shop_is_paid(shop_id));
 
 -- Owners can also read all of their own products, including hidden/out-of-stock items.
 drop policy if exists "products_owner_read" on public.products;
 create policy "products_owner_read"
 on public.products for select
 to authenticated
-using (
-  exists (
-    select 1 from public.shops s
-    where s.id = products.shop_id
-      and s.owner_id = (select auth.uid())
-  )
-);
+using (public.unite_naga_is_shop_owner(shop_id));
 
 drop policy if exists "products_owner_insert" on public.products;
 create policy "products_owner_insert"
 on public.products for insert
 to authenticated
-with check (
-  exists (
-    select 1 from public.shops s
-    where s.id = products.shop_id
-      and s.owner_id = (select auth.uid())
-  )
-);
+with check (public.unite_naga_is_shop_owner(shop_id));
 
 drop policy if exists "products_owner_update" on public.products;
 create policy "products_owner_update"
 on public.products for update
 to authenticated
-using (
-  exists (
-    select 1 from public.shops s
-    where s.id = products.shop_id
-      and s.owner_id = (select auth.uid())
-  )
-)
-with check (
-  exists (
-    select 1 from public.shops s
-    where s.id = products.shop_id
-      and s.owner_id = (select auth.uid())
-  )
-);
+using (public.unite_naga_is_shop_owner(shop_id))
+with check (public.unite_naga_is_shop_owner(shop_id));
 
 drop policy if exists "products_owner_delete" on public.products;
 create policy "products_owner_delete"
