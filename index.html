@@ -255,7 +255,7 @@ const starter=[
 let items=JSON.parse(localStorage.getItem('unite_naga_items')||'null')||starter;
 let shops=JSON.parse(localStorage.getItem('unite_naga_shops')||'null')||[{id:'shop-main',name:'My first shop',category:'Food & Restaurants',status:'pending'}];
 let activeShopId=shops[0]?.id||null;
-let mode='customer',category='All',filter='all',cart=[],page=1,livePosition=null,orders=JSON.parse(localStorage.getItem('unite_naga_orders')||'[]');
+let mode='customer',category='All',filter='all',cart=JSON.parse(localStorage.getItem('unite_naga_cart')||'[]'),page=1,livePosition=null,orders=JSON.parse(localStorage.getItem('unite_naga_orders')||'[]'),checkoutIdempotencyKey=null;
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('unite_naga_items',JSON.stringify(items))}
 function saveShops(){localStorage.setItem('unite_naga_shops',JSON.stringify(shops))}
@@ -303,22 +303,23 @@ function requestLocation(){if(!navigator.geolocation){$('locationStatus').textCo
 function closeCheckout(){$('checkoutModal').classList.remove('show')}
 function closeCart(){$('cartModal').classList.remove('show')}
 function renderCart(){
+ localStorage.setItem('unite_naga_cart',JSON.stringify(cart));
  $('cartCount').textContent=cart.length;
  $('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="order-line"><div><b>'+escapeHtml(x.name)+'</b><div class="meta">₹'+Number(x.price).toLocaleString('en-IN')+'</div></div><button class="smallbtn danger" data-remove-cart="'+i+'">Remove</button></div>').join(''):'<p class="meta">Your cart is empty.</p>';
  $('cartTotal').textContent='₹'+cart.reduce((s,x)=>s+Number(x.price),0).toLocaleString('en-IN');
 }
 function continueToCheckout(){if(!cart.length){toast('Your cart is empty');return}closeCart();openCheckout()}
-function openCheckout(){if(!cart.length){toast('Your cart is empty');return}const total=cart.reduce((s,x)=>s+Number(x.price),0);$('checkoutSummary').textContent=cart.map(x=>x.name+' — ₹'+x.price).join(' · ')+' | Total ₹'+total;if(!livePosition){closeCheckout();openSettings();toast('Allow live location before checkout');return}$('checkoutLocation').textContent='✓ Live location available for this session.';$('checkoutModal').classList.add('show')}
+function openCheckout(){if(!checkoutIdempotencyKey)checkoutIdempotencyKey=crypto.randomUUID();if(!cart.length){toast('Your cart is empty');return}const total=cart.reduce((s,x)=>s+Number(x.price),0);$('checkoutSummary').textContent=cart.map(x=>x.name+' — ₹'+x.price).join(' · ')+' | Total ₹'+total;if(!livePosition){closeCheckout();openSettings();toast('Allow live location before checkout');return}$('checkoutLocation').textContent='✓ Live location available for this session.';$('checkoutModal').classList.add('show')}
 async function placeOrder(){
  if(!livePosition){closeCheckout();openSettings();return}
  if(!cart.length)return;
  if(!signedInUser){$('customerCheckoutAuth').classList.remove('hide');$('checkoutConfirm').classList.add('hide');return}
  $('createOrderButton').disabled=true;$('createOrderButton').textContent='Creating secure order…';
  try{
-  const {data,error}=await uniteNagaDb.functions.invoke('create-order',{body:{items:cart.map(x=>({product_id:x.id,quantity:1})),delivery_latitude:livePosition.latitude,delivery_longitude:livePosition.longitude,idempotency_key:crypto.randomUUID()}});
+  const {data,error}=await uniteNagaDb.functions.invoke('create-order',{body:{items:cart.map(x=>({product_id:x.id,quantity:1})),delivery_latitude:livePosition.latitude,delivery_longitude:livePosition.longitude,idempotency_key:checkoutIdempotencyKey}});
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
-  cart=[];renderCart();await loadCustomerOrders();closeCheckout();showOrders();
+  cart=[];checkoutIdempotencyKey=null;renderCart();await loadCustomerOrders();closeCheckout();showOrders();
   toast('Order '+data.order.order_number+' created. Payment is not enabled yet; this is not a paid order.');
  }catch(error){$('checkoutAccountStatus').textContent=error.message||'Could not create order.';toast('Checkout could not continue')}
  finally{$('createOrderButton').disabled=false;$('createOrderButton').textContent='Create order · payment setup pending'}
@@ -462,10 +463,10 @@ async function refreshSellerBackend(){
   const {data:{user},error}=await uniteNagaDb.auth.getUser();
   if(error)throw error;
   signedInUser=user||null;
-  if(user?.app_metadata?.role==='admin'){show('adminPanel',true);$('adminPanel').classList.remove('hide');await loadAdminDashboard();}
   show('sellerSignedOut',!signedInUser);
   show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false);show('adminPanel',false);
   if(!signedInUser){shops=[];activeShopId=null;renderShops();return}
+  if(user?.app_metadata?.role==='admin'){show('adminPanel',true);$('adminPanel').classList.remove('hide');show('sellerSignedOut',false);await loadAdminDashboard();return}
   const {data:account,error:accountError}=await uniteNagaDb.from('seller_accounts').select('user_id,display_name,status').eq('user_id',signedInUser.id).maybeSingle();
   if(accountError)throw accountError;
   sellerRecord=account;
