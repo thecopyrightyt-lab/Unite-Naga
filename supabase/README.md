@@ -1,17 +1,25 @@
 # Unite Naga backend foundation
 
-This folder contains the first database design for the real marketplace backend.
+## Database deployment
 
-## Current status
+A dedicated Supabase project for Unite Naga has been created in the Team Zero organization in the Mumbai region (`ap-south-1`).
 
-- `schema.sql` defines seller-owned shops, per-shop membership history, and shop-owned products.
-- Row Level Security is enabled on every table.
-- Sellers can manage their own shops and products; sellers cannot write membership status or payment identifiers from the browser.
-- Customers can only read visible, available products belonging to a shop with a currently active membership.
-- Each shop has its own membership record. A shop with an expired membership is excluded from the public catalogue while other paid shops belonging to the same seller remain eligible.
-- A database uniqueness rule prevents multiple pending/active/past-due membership records for one shop.
+- Project ref: `ivyqmjslacrowinlsfhy`
+- API URL: `https://ivyqmjslacrowinlsfhy.supabase.co`
+- The schema is applied and the tables `seller_accounts`, `shops`, `shop_memberships`, and `products` were verified.
+- Row Level Security is enabled on all four tables.
 
-**Not deployed yet.** The only Supabase project currently visible in the account is an older project and has not been confirmed for Unite Naga. Do not apply this schema there.
+The frontend may use the Supabase **publishable** key. Never put a service-role key or payment secret in frontend code.
+
+## Security model currently deployed
+
+- Seller applications begin in `pending` status. Only trusted server-side/admin operations can approve or suspend a seller.
+- Only approved sellers can create shops.
+- Sellers can edit shop profile fields but cannot change `owner_id` or self-activate a shop.
+- Shop membership history is private to its owner. The browser cannot create or activate memberships or write payment-provider IDs.
+- A unique partial index prevents multiple pending/active/past-due membership records for one shop.
+- Products belong to one shop. Owners can manage their own products; public catalogue reads expose only visible, available products from independently paid and active shops.
+- Security-definer helper functions avoid recursive RLS evaluation between shops and membership records.
 
 ## Membership pricing
 
@@ -19,17 +27,17 @@ This folder contains the first database design for the real marketplace backend.
 - Second shop: ₹119 per month.
 - Price for a third and every later shop must be confirmed before checkout is enabled.
 
-The trusted server must calculate the amount. Never accept the amount, membership status, or payment-provider identifiers from a browser request. Activate or renew a membership only after verifying the payment provider's signed webhook. Use the payment provider's idempotency/reference IDs to prevent duplicate charges and duplicate activations.
+The trusted server must calculate the amount. Never accept the amount, membership status, or payment-provider identifiers from a browser request. Activate or renew a membership only after verifying the payment provider's signed webhook. Use provider idempotency/reference IDs to prevent duplicate charges and duplicate activations.
 
-## Before launch
+## Remaining implementation
 
-1. Create or select a dedicated Supabase project for Unite Naga.
-2. Apply and verify the schema in that project.
-3. Configure Supabase Auth and seller onboarding.
-4. Add authenticated server endpoints for shop creation and membership checkout.
-5. Integrate a payment provider and verify signed webhooks server-side.
+1. Configure Google OAuth and SMS delivery in Supabase Auth before enabling those sign-in methods in production.
+2. Connect the frontend seller sign-in, seller application, and shop manager to this project.
+3. Add trusted server endpoints for seller approval, shop activation, membership checkout, and membership renewal.
+4. Select and integrate the marketplace payment provider; verify signed webhooks server-side.
+5. Connect product CRUD and image uploads to Supabase Storage.
 6. Add server-side order creation that checks shop membership at the moment an order is placed.
 7. Add admin-only seller/shop verification and audit logging.
 8. Test that an expired shop is hidden and cannot receive new orders while another active shop under the same seller remains available.
 
-Do not put a Supabase service-role key or payment secret in frontend code or any `NEXT_PUBLIC_` variable.
+Do not put a Supabase service-role key or payment secret in frontend code or any public environment variable.
