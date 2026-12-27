@@ -259,7 +259,7 @@ async function registerShop(event){
  if(shops.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('A shop with this name already exists');return}
  const {data,error}=await uniteNagaDb.from('shops').insert({owner_id:signedInUser.id,name,category:$('newShopCategory').value}).select('id,name,category,is_active').single();
  if(error){toast(error.message||'Could not register shop');return}
- shops.push({...data,status:'pending'});activeShopId=data.id;$('newShopName').value='';renderShops();$('itemShop').value=name;toast('Shop registered. Membership checkout will follow after setup.')
+ shops.push({...data,status:'pending'});activeShopId=data.id;$('newShopName').value='';renderShops();$('itemShop').value=name;await loadSellerProducts();toast('Shop registered. Membership checkout will follow after setup.')
 }
 
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
@@ -301,18 +301,27 @@ function renderProducts(){
  $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${x.image?`<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.name)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">`:escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><button class="add" onclick="addCart(${x.id})">ADD +</button></div></div></article>`).join(''):'<div class="empty">No items found here yet. Try another category or search.</div>';
 }
 function renderInventory(){
- $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem(${x.id})">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible(${x.id})">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock(${x.id})">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem(${x.id})">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
+ $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
 }
-function setMode(m){mode=m;if(m==='seller'&&typeof refreshSellerBackend==='function')refreshSellerBackend();$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller'){renderInventory();renderShops()}document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
+function setMode(m){mode=m;if(m==='seller'&&typeof refreshSellerBackend==='function')refreshSellerBackend();if(m==='customer'&&typeof loadPublicCatalogue==='function')loadPublicCatalogue();$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller'){renderInventory();renderShops()}document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
 function addCart(id){let p=items.find(x=>x.id===id);if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
 function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');renderOrders();$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'})}
 function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
-$('itemForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let old=items.find(x=>x.id===Number(id));let obj={id:id?Number(id):Date.now(),name:$('itemName').value.trim(),category:$('itemCategory').value,price:Number($('itemPrice').value),emoji:$('itemEmoji').value.trim()||'🛍️',shop:$('itemShop').value.trim()||'Local seller',desc:$('itemDesc').value.trim(),image:$('itemImage')?.value.trim()||'',available:$('itemAvailable').value==='yes',visible:$('itemVisible').value==='yes',tag:old?.tag||'new'};if(id){items=items.map(x=>x.id===Number(id)?obj:x);toast('Item updated')}else{items.unshift(obj);toast('Item added to your shop')}save();resetForm();renderInventory();renderProducts()});
-function editItem(id){let x=items.find(p=>p.id===id);$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
-function toggleVisible(id){items=items.map(x=>x.id===id?{...x,visible:!x.visible}:x);save();renderInventory();renderProducts()}
-function toggleStock(id){items=items.map(x=>x.id===id?{...x,available:!x.available}:x);save();renderInventory();renderProducts()}
-function removeItem(id){if(!confirm('Remove this item from your inventory?'))return;items=items.filter(x=>x.id!==id);save();renderInventory();renderProducts();toast('Item removed')}
+$('itemForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!signedInUser||sellerRecord?.status!=='approved'||!activeShopId){toast('Choose a registered shop first');return}
+ const id=$('editId').value;
+ const payload={shop_id:activeShopId,name:$('itemName').value.trim(),category:$('itemCategory').value,price_inr:Math.round(Number($('itemPrice').value)),description:$('itemDesc').value.trim()||null,image_url:$('itemImage')?.value.trim()||null,is_available:$('itemAvailable').value==='yes',is_visible:$('itemVisible').value==='yes'};
+ const query=id?uniteNagaDb.from('products').update(payload).eq('id',id):uniteNagaDb.from('products').insert(payload);
+ const {error}=await query;
+ if(error){toast(error.message||'Could not save product');return}
+ toast(id?'Product updated':'Product added');resetForm();await loadSellerProducts();
+});
+function editItem(id){let x=items.find(p=>String(p.id)===String(id));$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
+async function toggleVisible(id){const x=items.find(p=>String(p.id)===String(id));if(!x)return;const {error}=await uniteNagaDb.from('products').update({is_visible:!x.visible}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
+async function toggleStock(id){const x=items.find(p=>String(p.id)===String(id));if(!x)return;const {error}=await uniteNagaDb.from('products').update({is_available:!x.available}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
+async function removeItem(id){if(!confirm('Remove this item from your inventory?'))return;const {error}=await uniteNagaDb.from('products').delete().eq('id',id);if(error){toast(error.message);return}await loadSellerProducts();toast('Item removed')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('shopForm').addEventListener('submit',registerShop);
 $('search').addEventListener('input',renderProducts);
@@ -341,6 +350,22 @@ async function sendAngh(){
 }
 $('anghOverlay').addEventListener('click',e=>{if(e.target===$('anghOverlay'))closeAngh()});
 
+
+async function loadSellerProducts(){
+ if(!signedInUser||!shops.length){items=[];renderInventory();renderProducts();return}
+ const ids=shops.map(x=>x.id);
+ const {data,error}=await uniteNagaDb.from('products').select('id,shop_id,name,description,category,price_inr,image_url,is_available,is_visible').in('shop_id',ids);
+ if(error){toast('Could not load products: '+error.message);return}
+ items=(data||[]).map(p=>({id:p.id,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:shops.find(x=>x.id===p.shop_id)?.name||'My shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
+ renderInventory();renderProducts();
+}
+async function loadPublicCatalogue(){
+ const {data,error}=await uniteNagaDb.from('products').select('id,shop_id,name,description,category,price_inr,image_url,is_available,is_visible,shops(name)').eq('is_visible',true).eq('is_available',true);
+ if(error){console.warn('Public catalogue is not connected yet',error.message);return}
+ items=(data||[]).map(p=>({id:p.id,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
+ renderProducts();
+}
+
 async function refreshSellerBackend(){
  const show=(id,on)=>$(id).classList.toggle('hide',!on);
  $('shopManagerSection').style.display='none';$('sellerInventorySection').style.display='none';
@@ -357,7 +382,7 @@ async function refreshSellerBackend(){
   if(!account){show('sellerApplicationBox',true);return}
   if(account.status!=='approved'){show('sellerPendingBox',true);return}
   show('sellerApprovedBox',true);$('sellerSignedInAs').textContent=account.display_name;
-  $('shopManagerSection').style.display='block';
+  $('shopManagerSection').style.display='block';$('sellerInventorySection').style.display='grid';
   const {data:shopRows,error:shopError}=await uniteNagaDb.from('shops').select('id,name,category,is_active,created_at').order('created_at',{ascending:true});
   if(shopError)throw shopError;
   shops=shopRows||[];
@@ -367,7 +392,7 @@ async function refreshSellerBackend(){
     if(membershipError)throw membershipError;
     shops=shops.map(shop=>{const m=(memberships||[]).find(x=>x.shop_id===shop.id&&x.status==='active'&&x.current_period_end&&new Date(x.current_period_end)>new Date());return {...shop,status:m?'active':shop.is_active?'paused':'pending',membership:m||null}});
   }
-  activeShopId=shops[0]?.id||null;renderShops();
+  activeShopId=shops[0]?.id||null;renderShops();await loadSellerProducts();
  }catch(error){$('sellerAuthMessage').textContent=error.message||'Could not connect to the seller database.';show('sellerSignedOut',true);show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false)}
 }
 async function sellerPhoneSignIn(){
