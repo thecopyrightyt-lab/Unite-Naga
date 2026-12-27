@@ -105,7 +105,7 @@ drop policy if exists "shops_owner_insert" on public.shops;
 create policy "shops_owner_insert"
 on public.shops for insert
 to authenticated
-with check (owner_id = (select auth.uid()));
+with check (owner_id = (select auth.uid()) and is_active = false);
 
 drop policy if exists "shops_owner_update" on public.shops;
 create policy "shops_owner_update"
@@ -170,7 +170,10 @@ using (
 
 -- Explicit Data API grants. RLS above remains the row-level security boundary.
 grant select on public.shops to anon, authenticated;
-grant insert, update on public.shops to authenticated;
+-- Sellers can only edit profile fields; shop activation and ownership are server-only.
+revoke insert, update on public.shops from authenticated;
+grant insert (owner_id, name, category, description, address, latitude, longitude) on public.shops to authenticated;
+grant update (name, category, description, address, latitude, longitude, updated_at) on public.shops to authenticated;
 grant select on public.shop_memberships to authenticated;
 grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
