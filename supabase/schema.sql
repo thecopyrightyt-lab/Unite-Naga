@@ -306,33 +306,48 @@ grant select on public.orders, public.order_items, public.payments to authentica
 
 -- Admin dashboard access is granted only by a trusted administrator setting
 -- app_metadata.role = 'admin' in Supabase Auth. Users cannot set their own app_metadata.
+drop policy if exists "seller_accounts_read_own" on public.seller_accounts;
 drop policy if exists "seller_accounts_admin_read" on public.seller_accounts;
-create policy "seller_accounts_admin_read" on public.seller_accounts for select to authenticated
-using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+create policy "seller_accounts_read_owner_or_admin" on public.seller_accounts for select to authenticated
+using (user_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "seller_accounts_admin_update" on public.seller_accounts;
 create policy "seller_accounts_admin_update" on public.seller_accounts for update to authenticated
-using ((select auth.jwt()->'app_metadata'->>'role') = 'admin')
-with check ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
 grant update(status, updated_at) on public.seller_accounts to authenticated;
 
+drop policy if exists "shops_owner_or_active_public_read" on public.shops;
 drop policy if exists "shops_admin_read" on public.shops;
-create policy "shops_admin_read" on public.shops for select to authenticated
-using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+create policy "shops_owner_public_or_admin_read" on public.shops for select to anon,authenticated
+using (private.unite_naga_is_shop_owner(id) or private.unite_naga_shop_is_paid(id) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "shops_owner_update" on public.shops;
 drop policy if exists "shops_admin_update" on public.shops;
-create policy "shops_admin_update" on public.shops for update to authenticated
-using ((select auth.jwt()->'app_metadata'->>'role') = 'admin')
-with check ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+create policy "shops_owner_or_admin_update" on public.shops for update to authenticated
+using (owner_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (owner_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 grant update(is_active, updated_at) on public.shops to authenticated;
 
+drop policy if exists "orders_customer_read" on public.orders;
+drop policy if exists "orders_shop_owner_read" on public.orders;
 drop policy if exists "orders_admin_read" on public.orders;
-create policy "orders_admin_read" on public.orders for select to authenticated
-using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+create policy "orders_customer_shop_or_admin_read" on public.orders for select to authenticated
+using (customer_id=(select auth.uid()) or private.unite_naga_is_order_shop_owner(id) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "order_items_customer_read" on public.order_items;
+drop policy if exists "order_items_shop_owner_read" on public.order_items;
 drop policy if exists "order_items_admin_read" on public.order_items;
-create policy "order_items_admin_read" on public.order_items for select to authenticated
-using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+create policy "order_items_customer_shop_or_admin_read" on public.order_items for select to authenticated
+using (
+ exists(select 1 from public.orders o where o.id=order_id and o.customer_id=(select auth.uid()))
+ or private.unite_naga_is_shop_owner(shop_id)
+ or ((select auth.jwt())->'app_metadata'->>'role')='admin'
+);
+drop policy if exists "payments_customer_read" on public.payments;
 drop policy if exists "payments_admin_read" on public.payments;
-create policy "payments_admin_read" on public.payments for select to authenticated
-using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+create policy "payments_customer_or_admin_read" on public.payments for select to authenticated
+using (customer_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create index if not exists order_items_product_id_idx on public.order_items(product_id);
+create index if not exists payments_order_id_idx on public.payments(order_id);
 
 -- Order creation, payment verification, seller approval, and subscription activation
 -- are trusted-server operations. Never accept totals, payment status, or provider IDs
