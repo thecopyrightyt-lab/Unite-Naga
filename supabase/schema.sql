@@ -390,5 +390,7 @@ create table if not exists public.billing_events (
   unique(provider, provider_event_id)
 );
 alter table public.billing_events enable row level security;
+drop policy if exists "billing_events_no_client_access" on public.billing_events;
+create policy "billing_events_no_client_access" on public.billing_events for all to anon,authenticated using (false) with check (false);
 revoke all on public.billing_events from anon, authenticated;
 
