@@ -154,62 +154,46 @@ using (
   )
 );
 
-drop policy if exists "products_owner_insert_active_membership" on public.products;
-create policy "products_owner_insert_active_membership"
+drop policy if exists "products_owner_insert" on public.products;
+create policy "products_owner_insert"
 on public.products for insert
 to authenticated
 with check (
   exists (
     select 1 from public.shops s
-    join public.shop_memberships m on m.shop_id = s.id
     where s.id = products.shop_id
       and s.owner_id = (select auth.uid())
-      and s.is_active = true
-      and m.status = 'active'
-      and m.current_period_end > now()
   )
 );
 
-drop policy if exists "products_owner_update_active_membership" on public.products;
-create policy "products_owner_update_active_membership"
+drop policy if exists "products_owner_update" on public.products;
+create policy "products_owner_update"
 on public.products for update
 to authenticated
 using (
   exists (
     select 1 from public.shops s
-    join public.shop_memberships m on m.shop_id = s.id
     where s.id = products.shop_id
       and s.owner_id = (select auth.uid())
-      and s.is_active = true
-      and m.status = 'active'
-      and m.current_period_end > now()
   )
 )
 with check (
   exists (
     select 1 from public.shops s
-    join public.shop_memberships m on m.shop_id = s.id
     where s.id = products.shop_id
       and s.owner_id = (select auth.uid())
-      and s.is_active = true
-      and m.status = 'active'
-      and m.current_period_end > now()
   )
 );
 
-drop policy if exists "products_owner_delete_active_membership" on public.products;
-create policy "products_owner_delete_active_membership"
+drop policy if exists "products_owner_delete" on public.products;
+create policy "products_owner_delete"
 on public.products for delete
 to authenticated
 using (
   exists (
     select 1 from public.shops s
-    join public.shop_memberships m on m.shop_id = s.id
     where s.id = products.shop_id
       and s.owner_id = (select auth.uid())
-      and s.is_active = true
-      and m.status = 'active'
-      and m.current_period_end > now()
   )
 );
 
@@ -218,3 +202,11 @@ using (
 -- Do not accept amount_inr, status, or provider IDs from a browser request.
 -- Pricing agreed so far: first shop ₹199/month; second shop ₹119/month.
 -- Confirm the rate for a third and later shop before enabling checkout.
+
+
+-- Explicit Data API grants. RLS above remains the row-level security boundary.
+grant select on public.shops to anon, authenticated;
+grant insert, update on public.shops to authenticated;
+grant select on public.shop_memberships to authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
