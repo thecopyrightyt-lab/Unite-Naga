@@ -352,3 +352,43 @@ create index if not exists payments_order_id_idx on public.payments(order_id);
 -- Order creation, payment verification, seller approval, and subscription activation
 -- are trusted-server operations. Never accept totals, payment status, or provider IDs
 -- directly from a browser request.
+
+
+-- Recurring seller membership payment history and webhook idempotency.
+create table if not exists public.shop_membership_payments (
+  id uuid primary key default gen_random_uuid(),
+  membership_id uuid not null references public.shop_memberships(id) on delete restrict,
+  shop_id uuid not null references public.shops(id) on delete restrict,
+  provider text not null,
+  provider_payment_id text,
+  amount_inr integer not null check (amount_inr > 0),
+  currency text not null default 'INR' check (currency = 'INR'),
+  status text not null check (status in ('created','authorized','captured','failed','refunded')),
+  period_start timestamptz,
+  period_end timestamptz,
+  paid_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique(provider, provider_payment_id)
+);
+create index if not exists shop_membership_payments_shop_idx on public.shop_membership_payments(shop_id, created_at desc);
+alter table public.shop_membership_payments enable row level security;
+drop policy if exists "membership_payments_owner_or_admin_read" on public.shop_membership_payments;
+create policy "membership_payments_owner_or_admin_read" on public.shop_membership_payments for select to authenticated
+using (private.unite_naga_is_shop_owner(shop_id) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+revoke all on public.shop_membership_payments from anon, authenticated;
+grant select on public.shop_membership_payments to authenticated;
+
+create table if not exists public.billing_events (
+  id uuid primary key default gen_random_uuid(),
+  provider text not null,
+  provider_event_id text not null,
+  event_type text not null,
+  payload jsonb not null default '{}'::jsonb,
+  processing_status text not null default 'received' check (processing_status in ('received','processing','processed','failed')),
+  processed_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique(provider, provider_event_id)
+);
+alter table public.billing_events enable row level security;
+revoke all on public.billing_events from anon, authenticated;
+
