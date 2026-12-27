@@ -6,8 +6,8 @@ A dedicated Supabase project for Unite Naga has been created in the Team Zero or
 
 - Project ref: `ivyqmjslacrowinlsfhy`
 - API URL: `https://ivyqmjslacrowinlsfhy.supabase.co`
-- The schema is applied and the tables `seller_accounts`, `shops`, `shop_memberships`, and `products` were verified.
-- Row Level Security is enabled on all four tables.
+- The database currently contains `seller_accounts`, `shops`, `shop_memberships`, `products`, `orders`, `order_items`, and `payments`.
+- Row Level Security is enabled on all seven tables; security advisor currently reports no findings.
 
 The frontend may use the Supabase **publishable** key. Never put a service-role key or payment secret in frontend code.
 
