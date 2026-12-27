@@ -19,7 +19,7 @@ Deno.serve(async (req: Request) => {
   if (!url || !serviceKey || !authHeader) return json({ error: "Server configuration or sign-in is missing." }, 401);
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
-  const token = authHeader.replace(/^Bearer\\s+/i, "");
+  const token = authHeader.replace(/^Bearer\s+/i, "");
   const { data: userResult, error: userError } = await admin.auth.getUser(token);
   const user = userResult?.user;
   if (userError || !user) return json({ error: "Please sign in before checkout." }, 401);
