@@ -125,7 +125,7 @@ body.theme-everyday .add{background:#edf7ed;color:#287a49;border-color:#cfe4d0}
   </section>
   <section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
 <section class="seller-panel" id="sellerPanel">
-    <div class="panel-head"><div><h2>Seller studio</h2><p class="meta">Manage the items shown in your shop.</p></div><span class="eyebrow" style="color:var(--green)">● DEMO MODE</span></div>
+    <div class="panel-head"><div><h2>Seller studio</h2><p class="meta">Register shops and manage your seller account.</p></div><span class="eyebrow" style="color:var(--green)">● DATABASE CONNECTED · SELLER ONBOARDING</span></div>
     <section class="seller-auth-box" id="sellerAuthBox">
       <div id="sellerSignedOut">
         <h3>Seller account sign in</h3>
@@ -165,7 +165,7 @@ body.theme-everyday .add{background:#edf7ed;color:#287a49;border-color:#cfe4d0}
     </section>
     <section class="shop-manager" id="shopManagerSection" style="display:none">
 <div class="shop-manager-head"><div><span class="eyebrow" style="color:var(--green)">YOUR BUSINESS HUB</span><h3>My shops</h3><p class="meta">One seller account, multiple independent shops and memberships.</p></div><div class="shop-count" id="shopCount">0 shops</div></div>
-<div class="membership-rates"><div><small>First shop</small><b>₹199<span>/month</span></b></div><div><small>Second shop</small><b>₹119<span>/month</span></b></div><div><small>Example · 2 shops</small><b>₹318<span>/month</span></b></div></div>
+<div class="membership-rates"><div><small>First shop</small><b>₹199<span>/month</span></b></div><div><small>Second shop</small><b>₹119<span>/month</span></b></div><div><small>Combined · 2 shops</small><b>₹318<span>/month</span></b></div></div>
 <form id="shopForm" class="shop-create"><div class="field"><label>New shop name</label><input id="newShopName" required maxlength="60" placeholder="e.g. Dimapur Fresh Market"></div><div class="field"><label>Shop category</label><select id="newShopCategory"><option>Food & Restaurants</option><option>Fashion & Clothing</option><option>Fresh & Vegetables</option><option>Groceries</option><option>Electronics</option><option>Other</option></select></div><button class="primary" type="submit">＋ Register another shop</button></form>
 <div class="shop-list" id="shopList"></div><p class="note">Memberships are billed separately per shop. An expired shop is paused independently; other shops remain unaffected. Payment activation will be connected to the backend before launch.</p></section>
 <div class="seller-grid" id="sellerInventorySection" style="display:none">
@@ -243,10 +243,16 @@ function membershipCost(index){return index===0?199:index===1?119:null}
 function renderShops(){
  const list=$('shopList');if(!list)return;
  $('shopCount').textContent=shops.length+' '+(shops.length===1?'shop':'shops');
- list.innerHTML=shops.map((shop,index)=>'<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':'Additional shop')+'</small><span class="membership-state">'+(shop.status==='active'?'● Membership active':'○ Awaiting membership payment')+'</span></div><div class="shop-price"><b>₹'+membershipCost(index)+'</b><small>/ month</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>').join('');
+ list.innerHTML=shops.map((shop,index)=>{
+  const price=membershipCost(index);
+  const priceText=price===null?'To confirm':'₹'+price;
+  const priceSub=price===null?'monthly pricing':'/ month';
+  const state=shop.status==='active'?'● Membership active':shop.status==='paused'?'⏸ Membership expired · shop paused':'○ Awaiting membership payment';
+  return '<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':index===1?'Second shop':'Additional shop')+'</small><span class="membership-state">'+state+'</span></div><div class="shop-price"><b>'+priceText+'</b><small>'+priceSub+'</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>';
+ }).join('')||'<p class="note">No shops registered yet. Submit a seller application to get started.</p>';
 }
 function selectShop(id){activeShopId=id;renderShops();const shop=shops.find(x=>x.id===id);if(shop)$('itemShop').value=shop.name;toast('Selected '+shop.name)}
-async function registerShop(event){
+async async function registerShop(event){
  event.preventDefault();
  if(!signedInUser||sellerRecord?.status!=='approved'){toast('Sign in with an approved seller account first');return}
  const name=$('newShopName').value.trim();if(!name)return;
