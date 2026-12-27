@@ -22,6 +22,36 @@ create table if not exists public.shops (
 
 create index if not exists shops_owner_id_idx on public.shops(owner_id);
 
+create table if not exists public.seller_accounts (
+  user_id uuid primary key references auth.users(id) on delete restrict,
+  display_name text not null check (char_length(trim(display_name)) between 2 and 100),
+  contact_phone text,
+  status text not null default 'pending'
+    check (status in ('pending','approved','rejected','suspended')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists seller_accounts_status_idx on public.seller_accounts(status);
+alter table public.seller_accounts enable row level security;
+
+drop policy if exists "seller_accounts_read_own" on public.seller_accounts;
+create policy "seller_accounts_read_own"
+on public.seller_accounts for select to authenticated
+using (user_id = (select auth.uid()));
+
+drop policy if exists "seller_accounts_apply_own" on public.seller_accounts;
+create policy "seller_accounts_apply_own"
+on public.seller_accounts for insert to authenticated
+with check (user_id = (select auth.uid()) and status = 'pending');
+
+revoke insert, update on public.seller_accounts from authenticated;
+grant select on public.seller_accounts to authenticated;
+grant insert (user_id, display_name, contact_phone) on public.seller_accounts to authenticated;
+grant update (display_name, contact_phone, updated_at) on public.seller_accounts to authenticated;
+
+
+
 create table if not exists public.shop_memberships (
   id uuid primary key default gen_random_uuid(),
   shop_id uuid not null references public.shops(id) on delete restrict,
@@ -91,6 +121,14 @@ returns boolean language sql stable security definer
 set search_path = public, pg_temp
 as 'select exists (select 1 from public.shops s join public.shop_memberships m on m.shop_id = s.id where s.id = p_shop_id and s.is_active = true and m.status = ''active'' and m.current_period_end > now())';
 
+create or replace function public.unite_naga_is_approved_seller(p_user_id uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as 'select exists (select 1 from public.seller_accounts a where a.user_id = p_user_id and a.status = ''approved'')';
+
+revoke all on function public.unite_naga_is_approved_seller(uuid) from public;
+grant execute on function public.unite_naga_is_approved_seller(uuid) to authenticated;
+
 revoke all on function public.unite_naga_is_shop_owner(uuid) from public;
 revoke all on function public.unite_naga_shop_is_paid(uuid) from public;
 grant execute on function public.unite_naga_is_shop_owner(uuid) to anon, authenticated;
@@ -105,7 +143,7 @@ drop policy if exists "shops_owner_insert" on public.shops;
 create policy "shops_owner_insert"
 on public.shops for insert
 to authenticated
-with check (owner_id = (select auth.uid()) and is_active = false);
+with check (owner_id = (select auth.uid()) and is_active = false and public.unite_naga_is_approved_seller((select auth.uid())));
 
 drop policy if exists "shops_owner_update" on public.shops;
 create policy "shops_owner_update"
