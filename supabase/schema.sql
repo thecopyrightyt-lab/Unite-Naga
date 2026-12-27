@@ -45,6 +45,9 @@ create table if not exists public.shop_memberships (
 );
 
 create index if not exists shop_memberships_shop_id_idx on public.shop_memberships(shop_id);
+create unique index if not exists shop_memberships_one_current_per_shop
+  on public.shop_memberships(shop_id)
+  where status in ('pending','active','past_due');
 create index if not exists shop_memberships_status_period_idx
   on public.shop_memberships(status, current_period_end desc);
 create unique index if not exists shop_memberships_provider_subscription_unique
