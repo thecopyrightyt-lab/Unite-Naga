@@ -252,7 +252,7 @@ function renderShops(){
  }).join('')||'<p class="note">No shops registered yet. Submit a seller application to get started.</p>';
 }
 function selectShop(id){activeShopId=id;renderShops();const shop=shops.find(x=>x.id===id);if(shop)$('itemShop').value=shop.name;toast('Selected '+shop.name)}
-async async function registerShop(event){
+async function registerShop(event){
  event.preventDefault();
  if(!signedInUser||sellerRecord?.status!=='approved'){toast('Sign in with an approved seller account first');return}
  const name=$('newShopName').value.trim();if(!name)return;
