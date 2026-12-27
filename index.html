@@ -207,6 +207,11 @@ body.theme-everyday .add{background:#edf7ed;color:#287a49;border-color:#cfe4d0}
       <div class="formbox"><h3>Your inventory</h3><div id="inventory"></div></div>
     </div>
   </section>
+  <section class="orders-card hide" id="adminPanel">
+    <div class="panel-head"><div><h2>Unite Naga · Admin</h2><p class="meta">Seller approvals and marketplace oversight.</p></div><span class="eyebrow" style="color:var(--green)">ADMIN ACCESS</span></div>
+    <div class="section-head"><div><h3>Seller applications</h3><p>Review new seller registrations.</p></div></div><div id="adminSellerList"><p class="note">Loading applications…</p></div>
+    <div class="section-head"><div><h3>Recent orders</h3><p>Read-only order and payment overview.</p></div></div><div id="adminOrdersList"><p class="note">Loading orders…</p></div>
+  </section>
 </main>
 <footer class="footer">Unite Naga · Discover and support local businesses in Nagaland.</footer>
 <div class="toast" id="toast"></div>
@@ -387,6 +392,21 @@ async function loadPublicCatalogue(){
  renderProducts();
 }
 
+
+async function loadAdminDashboard(){
+ const {data:sellers,error:sellerErr}=await uniteNagaDb.from('seller_accounts').select('user_id,display_name,contact_phone,status,created_at').order('created_at',{ascending:false}).limit(50);
+ if(sellerErr){$('adminSellerList').textContent=sellerErr.message}else{
+  $('adminSellerList').innerHTML=(sellers||[]).map(x=>'<div class="order-line"><div><b>'+escapeHtml(x.display_name)+'</b><div class="meta">'+escapeHtml(x.contact_phone||'No phone')+' · '+escapeHtml(x.status)+'</div></div><div class="actions">'+(x.status==='pending'?'<button class="smallbtn good" onclick="adminSetSeller(\''+x.user_id+'\',\'approved\')">Approve</button><button class="smallbtn danger" onclick="adminSetSeller(\''+x.user_id+'\',\'rejected\')">Reject</button>':x.status==='approved'?'<button class="smallbtn danger" onclick="adminSetSeller(\''+x.user_id+'\',\'suspended\')">Suspend</button>':'<button class="smallbtn good" onclick="adminSetSeller(\''+x.user_id+'\',\'approved\')">Approve</button>')+'</div></div>').join('')||'<p class="note">No seller applications yet.</p>';
+ }
+ const {data:ordersData,error:ordersErr}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at').order('created_at',{ascending:false}).limit(30);
+ if(ordersErr){$('adminOrdersList').textContent=ordersErr.message}else{$('adminOrdersList').innerHTML=(ordersData||[]).map(o=>'<div class="order-line"><div><b>'+escapeHtml(o.order_number)+'</b><div class="meta">₹'+Number(o.total_inr).toLocaleString('en-IN')+' · '+escapeHtml(o.payment_status)+'</div></div><small>'+escapeHtml(o.status)+'</small></div>').join('')||'<p class="note">No customer orders yet.</p>'}
+}
+async function adminSetSeller(userId,status){
+ const {error}=await uniteNagaDb.from('seller_accounts').update({status,updated_at:new Date().toISOString()}).eq('user_id',userId);
+ if(error){toast('Admin update failed: '+error.message);return}
+ toast('Seller status updated');await loadAdminDashboard();
+}
+
 async function refreshSellerBackend(){
  const show=(id,on)=>$(id).classList.toggle('hide',!on);
  $('shopManagerSection').style.display='none';$('sellerInventorySection').style.display='none';
@@ -394,8 +414,9 @@ async function refreshSellerBackend(){
   const {data:{user},error}=await uniteNagaDb.auth.getUser();
   if(error)throw error;
   signedInUser=user||null;
+  if(user?.app_metadata?.role==='admin'){show('adminPanel',true);$('adminPanel').classList.remove('hide');await loadAdminDashboard();}
   show('sellerSignedOut',!signedInUser);
-  show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false);
+  show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false);show('adminPanel',false);
   if(!signedInUser){shops=[];activeShopId=null;renderShops();return}
   const {data:account,error:accountError}=await uniteNagaDb.from('seller_accounts').select('user_id,display_name,status').eq('user_id',signedInUser.id).maybeSingle();
   if(accountError)throw accountError;
