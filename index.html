@@ -59,6 +59,47 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
 .angh-welcome{padding:35px 25px 24px;text-align:center;overflow:auto}.angh-large-orb{width:65px;height:65px;border-radius:23px;margin:0 auto 16px;font-size:34px}.angh-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#c25a34}.angh-welcome h2{font:850 clamp(24px,4vw,34px) Manrope,sans-serif;letter-spacing:-1.2px;margin:10px 0}.angh-welcome p{max-width:490px;margin:0 auto;color:var(--muted);font-size:13px;line-height:1.6}.angh-prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:540px;margin:24px auto 0}.angh-prompts button{text-align:left;background:#fff;border:1px solid var(--line);padding:13px;border-radius:14px;font-size:12px;font-weight:750;color:#51463d}.angh-prompts button:hover{border-color:#f1a17e;background:#fff5ef}
 .angh-messages{display:none;flex:1;overflow:auto;padding:22px clamp(14px,5vw,48px);gap:16px;flex-direction:column}.angh-messages.active{display:flex}.angh-msg{max-width:88%;padding:13px 16px;border-radius:17px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.angh-msg.user{align-self:flex-end;background:#29231f;color:#fff;border-bottom-right-radius:5px}.angh-msg.assistant{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:5px}.angh-msg.error{border-color:#f1b8aa;background:#fff4f1}.angh-typing{color:var(--muted);font-size:12px;padding:5px 2px}.angh-composer{padding:13px 18px 15px;border-top:1px solid var(--line);background:#fffdf9}.angh-input-wrap{display:flex;align-items:flex-end;gap:10px;background:#fff;border:1px solid #e9ddd1;border-radius:17px;padding:8px 9px 8px 14px}.angh-input-wrap:focus-within{border-color:#ee936e;box-shadow:0 0 0 3px #f26b3815}.angh-input-wrap textarea{resize:none;max-height:120px;flex:1;border:0;outline:0;background:transparent;padding:8px 0;font-size:14px;color:var(--ink)}.angh-input-wrap button{width:39px;height:39px;border-radius:12px;background:var(--orange);color:#fff;font-size:22px;font-weight:900}.angh-input-wrap button:disabled{opacity:.45}.angh-composer>small{display:block;text-align:center;color:#988d83;font-size:10px;margin-top:9px}
 @media(max-width:600px){.angh-fab{right:14px;bottom:14px;width:54px;height:54px}.angh-overlay{padding:0}.angh-window{height:100dvh;width:100%;border-radius:0}.angh-head{padding:13px}.angh-welcome{padding:30px 18px}.angh-prompts{gap:8px}.angh-prompts button{padding:11px;font-size:11px}.angh-messages{padding:16px}.angh-msg{max-width:94%}.angh-composer{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}}
+/* Category-specific visual identities */
+body.theme-food{--orange:#f26b38;--orange2:#ff9564;--cream:#fff8f1;--line:#f0e4da;--green:#287a55}
+body.theme-food .hero{background:linear-gradient(110deg,#2c1c17,#783d25 62%,#ef7540)}
+body.theme-food .page-tab.active{background:#f26b38;border-color:#f26b38}
+body.theme-food .cat.selected{border-color:#f26b38;background:#fff2e9}
+body.theme-food .product{border-radius:22px}
+body.theme-fashion{--ink:#f6f1e9;--muted:#b9b0a4;--cream:#11100f;--paper:#1c1a18;--line:#39332d;--orange:#c9a66b;--orange2:#ead5a8;--green:#c9a66b;--shadow:0 18px 48px #0008}
+body.theme-fashion .topbar{background:#11100fee;border-color:#39332d}
+body.theme-fashion .brandmark{background:linear-gradient(145deg,#e4c98f,#987343);color:#17130e}
+body.theme-fashion .search input,body.theme-fashion .navbtn,body.theme-fashion .page-tab,body.theme-fashion .cat,body.theme-fashion .product,body.theme-fashion .orders-card{background:#1c1a18;color:#f6f1e9;border-color:#39332d}
+body.theme-fashion .navbtn.active,body.theme-fashion .page-tab.active{background:#c9a66b;color:#17130e;border-color:#c9a66b}
+body.theme-fashion .hero{background:linear-gradient(110deg,#090909,#29231b 62%,#665238)}
+body.theme-fashion .hero .primary{background:#d6b77c;color:#17130e}
+body.theme-fashion .cat.selected{border-color:#c9a66b;background:#28231b}
+body.theme-fashion .photo{background:linear-gradient(135deg,#27231d,#51432e)}
+body.theme-fashion .add{background:#c9a66b;color:#17130e;border-color:#c9a66b}
+body.theme-fashion .filters .chip{background:#1c1a18;color:#d8c8a8;border-color:#39332d}
+body.theme-fashion .filters .chip.active{background:#c9a66b;color:#17130e}
+body.theme-fashion .footer{border-color:#39332d}
+body.theme-everyday{--ink:#1d2b22;--muted:#748278;--cream:#f3f8f2;--paper:#fff;--line:#dfe9df;--orange:#43865b;--orange2:#8fbd82;--green:#287a49;--shadow:0 16px 42px rgba(31,75,45,.09)}
+body.theme-everyday .topbar{background:#f8fcf8ed;border-color:#dfe9df}
+body.theme-everyday .brandmark{background:linear-gradient(145deg,#8fbd82,#367b50)}
+body.theme-everyday .hero{background:linear-gradient(110deg,#183c2b,#2f6846 62%,#8caf70)}
+body.theme-everyday .hero .primary{color:#28573a}
+body.theme-everyday .page-tab.active{background:#347b50;border-color:#347b50}
+body.theme-everyday .cat.selected{border-color:#75a982;background:#eef7ed}
+body.theme-everyday .photo{background:linear-gradient(135deg,#e9f4e8,#d4e8d2)}
+body.theme-everyday .add{background:#edf7ed;color:#287a49;border-color:#cfe4d0}
+.shop-manager{margin:20px 0 22px;padding:20px;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);color:var(--ink)}
+.shop-manager-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.shop-manager h3{font:850 22px Manrope,sans-serif;margin:5px 0}.shop-count{padding:8px 12px;border-radius:30px;background:#eaf5eb;color:#287a49;font-size:12px;font-weight:850}
+.membership-rates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.membership-rates>div{padding:13px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--paper) 88%,var(--orange) 12%);display:grid;gap:5px}
+.membership-rates small,.shop-price small{font-size:11px;color:var(--muted)}.membership-rates b{font:850 22px Manrope,sans-serif}.membership-rates b span{font:500 11px 'DM Sans',sans-serif;color:var(--muted)}
+.shop-create{display:grid;grid-template-columns:1.4fr 1fr auto;align-items:end;gap:12px;padding:14px;background:color-mix(in srgb,var(--paper) 92%,var(--orange) 8%);border-radius:15px}
+.shop-create .field{margin:0}.shop-create .primary{white-space:nowrap;background:var(--orange);color:white}
+.shop-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);color:var(--ink)}
+.shop-row.chosen{background:color-mix(in srgb,var(--paper) 88%,var(--orange) 12%);border-radius:12px;padding-left:10px;padding-right:10px}
+.shop-avatar{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 75%,var(--orange) 25%);font-size:22px}
+.shop-details{flex:1;min-width:0;display:grid;gap:3px}.shop-details b{font-size:13px}.shop-details small{font-size:11px;color:var(--muted)}
+.membership-state{font-size:10px;color:#b77932;font-weight:800}.shop-price{display:grid;text-align:right;gap:2px}.shop-price b{font:850 16px Manrope,sans-serif}
+@media(max-width:650px){.membership-rates{grid-template-columns:1fr 1fr}.membership-rates>div:last-child{grid-column:1/-1}.shop-create{grid-template-columns:1fr}.shop-row{flex-wrap:wrap}.shop-details{min-width:calc(100% - 65px);flex:1}.shop-price{margin-left:55px;text-align:left}.shop-row .smallbtn{margin-left:auto}}
 </style></head>
 <body>
 <header class="topbar"><div class="nav">
@@ -70,7 +111,7 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
   <button class="navbtn" onclick="showOrders()">My orders</button><button class="navbtn" onclick="openAngh()">✦ A.N.G.H. AI</button><button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
 </div></header>
 <main class="wrap">
-<nav class="page-tabs" aria-label="Marketplace pages"><button class="page-tab active" onclick="goPage(1,this)">01 · Discover</button><button class="page-tab" onclick="goPage(2,this)">02 · Naga Food</button><button class="page-tab" onclick="goPage(3,this)">03 · Clothing</button><button class="page-tab" onclick="goPage(4,this)">04 · Electronics</button></nav>
+<nav class="page-tabs" aria-label="Marketplace pages"><button class="page-tab active" onclick="goPage(1,this)">01 · Discover</button><button class="page-tab" onclick="goPage(2,this)">02 · Food & Restaurants</button><button class="page-tab" onclick="goPage(3,this)">03 · Fashion</button><button class="page-tab" onclick="goPage(4,this)">04 · Fresh & Everyday</button></nav>
   <section class="hero">
     <div class="hero-copy"><div class="eyebrow">YOUR TOWN. YOUR STORES. ONE PLACE.</div><h1>Everything you need,<br>closer than ever.</h1><p>Discover local favourites, everyday essentials and hidden gems from sellers around Nagaland.</p><button class="primary" onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})">Explore nearby ↗</button></div>
     <div class="hero-art">🛍️</div>
@@ -84,7 +125,12 @@ body{background:var(--cream);font-family:'DM Sans',Inter,ui-sans-serif,system-ui
   <section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
 <section class="seller-panel" id="sellerPanel">
     <div class="panel-head"><div><h2>Seller studio</h2><p class="meta">Manage the items shown in your shop.</p></div><span class="eyebrow" style="color:var(--green)">● DEMO MODE</span></div>
-    <div class="seller-grid">
+    <section class="shop-manager">
+<div class="shop-manager-head"><div><span class="eyebrow" style="color:var(--green)">YOUR BUSINESS HUB</span><h3>My shops</h3><p class="meta">One seller account, multiple independent shops and memberships.</p></div><div class="shop-count" id="shopCount">0 shops</div></div>
+<div class="membership-rates"><div><small>First shop</small><b>₹199<span>/month</span></b></div><div><small>Each additional shop</small><b>₹119<span>/month</span></b></div><div><small>Example · 2 shops</small><b>₹318<span>/month</span></b></div></div>
+<form id="shopForm" class="shop-create"><div class="field"><label>New shop name</label><input id="newShopName" required maxlength="60" placeholder="e.g. Dimapur Fresh Market"></div><div class="field"><label>Shop category</label><select id="newShopCategory"><option>Food & Restaurants</option><option>Fashion & Clothing</option><option>Fresh & Vegetables</option><option>Groceries</option><option>Electronics</option><option>Other</option></select></div><button class="primary" type="submit">＋ Register another shop</button></form>
+<div class="shop-list" id="shopList"></div><p class="note">Memberships are billed separately per shop. An expired shop is paused independently; other shops remain unaffected. Payment activation will be connected to the backend before launch.</p></section>
+<div class="seller-grid">
       <div class="formbox">
         <h3 id="formTitle">Add a new item</h3>
         <form id="itemForm">
@@ -144,16 +190,29 @@ const starter=[
  {id:116,name:'Naga traditional jacket',category:'Fashion & Clothing',price:1499,emoji:'🧥',shop:'Heritage Threads',desc:'Traditional-inspired clothing',available:true,visible:true,tag:'new'}
 ];
 let items=JSON.parse(localStorage.getItem('unite_naga_items')||'null')||starter;
+let shops=JSON.parse(localStorage.getItem('unite_naga_shops')||'null')||[{id:'shop-main',name:'My first shop',category:'Food & Restaurants',status:'pending'}];
+let activeShopId=shops[0]?.id||null;
 let mode='customer',category='All',filter='all',cart=[],page=1,livePosition=null,orders=JSON.parse(localStorage.getItem('unite_naga_orders')||'[]');
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('unite_naga_items',JSON.stringify(items))}
+function saveShops(){localStorage.setItem('unite_naga_shops',JSON.stringify(shops))}
+function membershipCost(index){return index===0?199:119}
+function renderShops(){
+ const list=$('shopList');if(!list)return;
+ $('shopCount').textContent=shops.length+' '+(shops.length===1?'shop':'shops');
+ list.innerHTML=shops.map((shop,index)=>'<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':'Additional shop')+'</small><span class="membership-state">'+(shop.status==='active'?'● Membership active':'○ Awaiting membership payment')+'</span></div><div class="shop-price"><b>₹'+membershipCost(index)+'</b><small>/ month</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>').join('');
+}
+function selectShop(id){activeShopId=id;renderShops();const shop=shops.find(x=>x.id===id);if(shop)$('itemShop').value=shop.name;toast('Selected '+shop.name)}
+function registerShop(event){event.preventDefault();const name=$('newShopName').value.trim();if(!name)return;if(shops.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('A shop with this name already exists');return}const shop={id:'shop-'+Date.now(),name,category:$('newShopCategory').value,status:'pending'};shops.push(shop);activeShopId=shop.id;saveShops();$('newShopName').value='';renderShops();$('itemShop').value=name;toast('Shop added. Membership payment setup is next.')}
+
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
 function renderCats(){
  $('categories').innerHTML=cats.map(([e,n])=>`<button class="cat ${category===n?'selected':''}" onclick="chooseCategory('${n}')"><span class="emoji">${e}</span><span>${n}</span></button>`).join('');
  $('itemCategory').innerHTML=cats.map(([e,n])=>`<option value="${n}">${e} ${n}</option>`).join('');
 }
-function chooseCategory(c){category=category===c?'All':c;renderCats();renderProducts()}
-function goPage(n,btn){page=n;category='All';document.querySelectorAll('.page-tab').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');$('discoverCategories').classList.toggle('hide',mode==='seller'||n!==1);$('catalogueTitle').textContent=['Discover local favourites','All Naga food items','Clothing & traditional wear','Electronics & gadgets'][n-1];$('categories').classList.toggle('hide',mode==='seller'||n!==1);renderCats();renderProducts();window.scrollTo({top:0,behavior:'smooth'})}
+function chooseCategory(c){category=category===c?'All':c;applyTheme();renderCats();renderProducts()}
+function applyTheme(){document.body.classList.remove('theme-food','theme-fashion','theme-everyday');const c=category!=='All'?category:'';const theme=page===2||['Food & Meals','Bakery & Sweets','Snacks & Drinks','Meat & Seafood'].includes(c)?'theme-food':page===3||['Fashion & Clothing','Naga Ornaments','Naga Special'].includes(c)?'theme-fashion':'theme-everyday';document.body.classList.add(theme)}
+function goPage(n,btn){page=n;category='All';document.querySelectorAll('.page-tab').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');$('discoverCategories').classList.toggle('hide',mode==='seller'||n!==1);$('catalogueTitle').textContent=['Discover local favourites','Food & restaurants near you','The Naga fashion edit','Fresh picks & everyday essentials'][n-1];$('categories').classList.toggle('hide',mode==='seller'||n!==1);applyTheme();renderCats();renderProducts();window.scrollTo({top:0,behavior:'smooth'})}
 function openSettings(){$('settingsModal').classList.add('show');$('locationStatus').textContent=livePosition?'Live location enabled for this session.':'Location permission is required before checkout.'}
 function closeSettings(){$('settingsModal').classList.remove('show')}
 function requestLocation(){if(!navigator.geolocation){$('locationStatus').textContent='Location is not supported by this browser.';return}$('locationStatus').textContent='Requesting device permission…';navigator.geolocation.getCurrentPosition(p=>{livePosition={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy};$('locationStatus').textContent='✓ Live location received. Checkout is enabled.';toast('Delivery location enabled')},e=>{$('locationStatus').textContent=e.code===1?'Permission denied. Enable location in Android site settings, then retry.':'Could not get location. Turn on device location and retry.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
@@ -180,14 +239,14 @@ function cancelOrder(id){const o=orders.find(x=>x.id===id);if(!o||o.status!=='Pl
 
 function renderProducts(){
  const q=$('search').value.toLowerCase();
- const pageMatch=x=>page===1?true:page===2?['Food & Meals','Naga Special'].includes(x.category):page===3?['Fashion & Clothing','Naga Ornaments'].includes(x.category):x.category==='Electronics';
+ const pageMatch=x=>page===1?true:page===2?['Food & Meals','Naga Special','Bakery & Sweets','Snacks & Drinks','Meat & Seafood'].includes(x.category):page===3?['Fashion & Clothing','Naga Ornaments'].includes(x.category):!['Food & Meals','Naga Special','Bakery & Sweets','Snacks & Drinks','Meat & Seafood','Fashion & Clothing','Naga Ornaments'].includes(x.category);
  const shown=items.filter(x=>pageMatch(x)&&x.visible&&x.available&&(category==='All'||x.category===category)&&(filter==='all'||x.tag===filter)&&(x.name+' '+x.category+' '+x.shop+' '+x.desc).toLowerCase().includes(q));
  $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${x.image?`<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.name)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">`:escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><button class="add" onclick="addCart(${x.id})">ADD +</button></div></div></article>`).join(''):'<div class="empty">No items found here yet. Try another category or search.</div>';
 }
 function renderInventory(){
  $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem(${x.id})">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible(${x.id})">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock(${x.id})">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem(${x.id})">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
 }
-function setMode(m){mode=m;$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller')renderInventory();document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
+function setMode(m){mode=m;$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller'){renderInventory();renderShops()}document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
 function addCart(id){let p=items.find(x=>x.id===id);if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
 function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');renderOrders();$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -198,6 +257,7 @@ function toggleVisible(id){items=items.map(x=>x.id===id?{...x,visible:!x.visible
 function toggleStock(id){items=items.map(x=>x.id===id?{...x,available:!x.available}:x);save();renderInventory();renderProducts()}
 function removeItem(id){if(!confirm('Remove this item from your inventory?'))return;items=items.filter(x=>x.id!==id);save();renderInventory();renderProducts();toast('Item removed')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('shopForm').addEventListener('submit',registerShop);
 $('search').addEventListener('input',renderProducts);
 $('filters').addEventListener('click',e=>{let b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
 $('cartLines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-cart]');if(!b)return;cart.splice(Number(b.dataset.removeCart),1);renderCart()});
@@ -224,7 +284,7 @@ async function sendAngh(){
 }
 $('anghOverlay').addEventListener('click',e=>{if(e.target===$('anghOverlay'))closeAngh()});
 
-renderCats();renderProducts();renderInventory();renderOrders();renderCart();
+renderCats();applyTheme();renderProducts();renderInventory();renderShops();renderOrders();renderCart();
 </script>
 </body>
 </html>
