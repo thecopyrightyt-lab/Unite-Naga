@@ -32,12 +32,12 @@ The trusted server must calculate the amount. Never accept the amount, membershi
 ## Remaining implementation
 
 1. Configure Google OAuth and SMS delivery in Supabase Auth before enabling those sign-in methods in production.
-2. Connect the frontend seller sign-in, seller application, and shop manager to this project.
-3. Add trusted server endpoints for seller approval, shop activation, membership checkout, and membership renewal.
-4. Select and integrate the marketplace payment provider; verify signed webhooks server-side.
-5. Connect product CRUD and image uploads to Supabase Storage.
+2. Configure Google OAuth credentials and an SMS provider in Supabase Auth; the frontend buttons are wired, but provider settings are not yet configured or verified.
+3. Add trusted server endpoints/admin tooling for seller approval and shop activation.
+4. Select and integrate the marketplace payment provider; implement checkout, signed webhooks, renewal, and payment history.
+5. Finish browser testing of seller sign-in, application, shop registration, and product CRUD with real provider credentials.
 6. Add server-side order creation that checks shop membership at the moment an order is placed.
-7. Add admin-only seller/shop verification and audit logging.
+7. Add delivery tracking, customer account flows, and admin audit logging.
 8. Test that an expired shop is hidden and cannot receive new orders while another active shop under the same seller remains available.
 
 Do not put a Supabase service-role key or payment secret in frontend code or any public environment variable.
