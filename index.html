@@ -298,13 +298,13 @@ function renderProducts(){
  const q=$('search').value.toLowerCase();
  const pageMatch=x=>page===1?true:page===2?['Food & Meals','Bakery & Sweets','Snacks & Drinks','Meat & Seafood'].includes(x.category):page===3?['Fashion & Clothing','Naga Ornaments'].includes(x.category):!['Food & Meals','Bakery & Sweets','Snacks & Drinks','Meat & Seafood','Fashion & Clothing','Naga Ornaments'].includes(x.category);
  const shown=items.filter(x=>pageMatch(x)&&x.visible&&x.available&&(category==='All'||x.category===category)&&(filter==='all'||x.tag===filter)&&(x.name+' '+x.category+' '+x.shop+' '+x.desc).toLowerCase().includes(q));
- $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${x.image?`<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.name)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">`:escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><button class="add" onclick="addCart(${x.id})">ADD +</button></div></div></article>`).join(''):'<div class="empty">No items found here yet. Try another category or search.</div>';
+ $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${x.image?`<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.name)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">`:escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><button class="add" onclick="addCart('${x.id}')">ADD +</button></div></div></article>`).join(''):'<div class="empty">No items found here yet. Try another category or search.</div>';
 }
 function renderInventory(){
  $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
 }
 function setMode(m){mode=m;if(m==='seller'&&typeof refreshSellerBackend==='function')refreshSellerBackend();if(m==='customer'&&typeof loadPublicCatalogue==='function')loadPublicCatalogue();$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller'){renderInventory();renderShops()}document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
-function addCart(id){let p=items.find(x=>x.id===id);if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
+function addCart(id){let p=items.find(x=>String(x.id)===String(id));if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
 function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');renderOrders();$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'})}
 function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
@@ -361,7 +361,7 @@ async function loadSellerProducts(){
 }
 async function loadPublicCatalogue(){
  const {data,error}=await uniteNagaDb.from('products').select('id,shop_id,name,description,category,price_inr,image_url,is_available,is_visible,shops(name)').eq('is_visible',true).eq('is_available',true);
- if(error){console.warn('Public catalogue is not connected yet',error.message);return}
+ if(error){console.warn('Public catalogue could not be loaded',error.message);items=[];renderProducts();return}
  items=(data||[]).map(p=>({id:p.id,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
  renderProducts();
 }
@@ -438,7 +438,7 @@ $('sellerApplicationForm').addEventListener('submit',submitSellerApplication);
 ['sellerSignOut','sellerSignOutFromApply','sellerSignOutPending'].forEach(id=>$(id).addEventListener('click',sellerSignOut));
 uniteNagaDb.auth.onAuthStateChange((_event,session)=>{signedInUser=session?.user||null;if(mode==='seller')setTimeout(refreshSellerBackend,0)});
 
-renderCats();applyTheme();renderProducts();renderInventory();renderShops();renderOrders();renderCart();
+renderCats();applyTheme();renderProducts();renderInventory();renderShops();renderOrders();renderCart();loadPublicCatalogue();
 </script>
 </body>
 </html>
