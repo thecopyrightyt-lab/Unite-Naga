@@ -211,3 +211,129 @@ grant update (name, category, description, address, latitude, longitude, updated
 grant select on public.shop_memberships to authenticated;
 grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
+
+
+-- Customer checkout and order tracking foundation.
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references auth.users(id) on delete restrict,
+  order_number text not null unique,
+  status text not null default 'pending_payment'
+    check (status in ('pending_payment','paid','accepted','preparing','ready','out_for_delivery','completed','cancelled','payment_failed','refunded')),
+  payment_status text not null default 'pending'
+    check (payment_status in ('pending','authorized','captured','failed','refunded')),
+  currency text not null default 'INR' check (currency = 'INR'),
+  subtotal_inr integer not null check (subtotal_inr >= 0),
+  delivery_fee_inr integer not null default 0 check (delivery_fee_inr >= 0),
+  total_inr integer not null check (total_inr >= 0),
+  delivery_latitude double precision not null check (delivery_latitude between -90 and 90),
+  delivery_longitude double precision not null check (delivery_longitude between -180 and 180),
+  delivery_address text,
+  customer_note text,
+  idempotency_key text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (customer_id, idempotency_key)
+);
+create index if not exists orders_customer_created_idx on public.orders(customer_id, created_at desc);
+create index if not exists orders_status_created_idx on public.orders(status, created_at desc);
+
+create table if not exists public.order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete restrict,
+  product_id uuid not null references public.products(id) on delete restrict,
+  shop_id uuid not null references public.shops(id) on delete restrict,
+  product_name text not null,
+  quantity integer not null check (quantity between 1 and 50),
+  unit_price_inr integer not null check (unit_price_inr >= 0),
+  line_total_inr integer not null check (line_total_inr = quantity * unit_price_inr),
+  created_at timestamptz not null default now()
+);
+create index if not exists order_items_order_idx on public.order_items(order_id);
+create index if not exists order_items_shop_idx on public.order_items(shop_id);
+
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete restrict,
+  customer_id uuid not null references auth.users(id) on delete restrict,
+  provider text not null,
+  provider_order_id text,
+  provider_payment_id text,
+  amount_inr integer not null check (amount_inr > 0),
+  currency text not null default 'INR' check (currency = 'INR'),
+  status text not null default 'created'
+    check (status in ('created','authorized','captured','failed','refunded')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists payments_provider_payment_unique
+  on public.payments(provider, provider_payment_id) where provider_payment_id is not null;
+create unique index if not exists payments_provider_order_unique
+  on public.payments(provider, provider_order_id) where provider_order_id is not null;
+create index if not exists payments_customer_idx on public.payments(customer_id, created_at desc);
+
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+alter table public.payments enable row level security;
+
+create or replace function private.unite_naga_is_order_shop_owner(p_order_id uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as 'select exists(select 1 from public.order_items oi join public.shops s on s.id = oi.shop_id where oi.order_id = p_order_id and s.owner_id = auth.uid())';
+revoke all on function private.unite_naga_is_order_shop_owner(uuid) from public;
+grant execute on function private.unite_naga_is_order_shop_owner(uuid) to authenticated;
+
+drop policy if exists "orders_customer_read" on public.orders;
+create policy "orders_customer_read" on public.orders for select to authenticated
+using (customer_id = (select auth.uid()));
+drop policy if exists "orders_shop_owner_read" on public.orders;
+create policy "orders_shop_owner_read" on public.orders for select to authenticated
+using (private.unite_naga_is_order_shop_owner(id));
+drop policy if exists "order_items_customer_read" on public.order_items;
+create policy "order_items_customer_read" on public.order_items for select to authenticated
+using (exists(select 1 from public.orders o where o.id = order_id and o.customer_id = (select auth.uid())));
+drop policy if exists "order_items_shop_owner_read" on public.order_items;
+create policy "order_items_shop_owner_read" on public.order_items for select to authenticated
+using (private.unite_naga_is_shop_owner(shop_id));
+drop policy if exists "payments_customer_read" on public.payments;
+create policy "payments_customer_read" on public.payments for select to authenticated
+using (customer_id = (select auth.uid()));
+
+revoke all on public.orders from anon, authenticated;
+revoke all on public.order_items from anon, authenticated;
+revoke all on public.payments from anon, authenticated;
+grant select on public.orders, public.order_items, public.payments to authenticated;
+
+-- Admin dashboard access is granted only by a trusted administrator setting
+-- app_metadata.role = 'admin' in Supabase Auth. Users cannot set their own app_metadata.
+drop policy if exists "seller_accounts_admin_read" on public.seller_accounts;
+create policy "seller_accounts_admin_read" on public.seller_accounts for select to authenticated
+using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+drop policy if exists "seller_accounts_admin_update" on public.seller_accounts;
+create policy "seller_accounts_admin_update" on public.seller_accounts for update to authenticated
+using ((select auth.jwt()->'app_metadata'->>'role') = 'admin')
+with check ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+grant update(status, updated_at) on public.seller_accounts to authenticated;
+
+drop policy if exists "shops_admin_read" on public.shops;
+create policy "shops_admin_read" on public.shops for select to authenticated
+using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+drop policy if exists "shops_admin_update" on public.shops;
+create policy "shops_admin_update" on public.shops for update to authenticated
+using ((select auth.jwt()->'app_metadata'->>'role') = 'admin')
+with check ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+grant update(is_active, updated_at) on public.shops to authenticated;
+
+drop policy if exists "orders_admin_read" on public.orders;
+create policy "orders_admin_read" on public.orders for select to authenticated
+using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+drop policy if exists "order_items_admin_read" on public.order_items;
+create policy "order_items_admin_read" on public.order_items for select to authenticated
+using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+drop policy if exists "payments_admin_read" on public.payments;
+create policy "payments_admin_read" on public.payments for select to authenticated
+using ((select auth.jwt()->'app_metadata'->>'role') = 'admin');
+
+-- Order creation, payment verification, seller approval, and subscription activation
+-- are trusted-server operations. Never accept totals, payment status, or provider IDs
+-- directly from a browser request.
