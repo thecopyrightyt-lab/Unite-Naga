@@ -603,7 +603,9 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
   </section>
   <section class="account-page hide" id="accountPanel">
   <div class="account-top"><div><div class="account-greeting">Hey, <span id="accountUserName">User</span></div><p>Welcome to your Unite Naga account</p></div><button class="account-help" onclick="openSettings()">♧ &nbsp;Help</button></div>
-  <div class="account-action" id="customerGoogleAccount"><div class="action-pin">G</div><div style="flex:1"><b id="customerGoogleStatus">Sign in to your customer account</b><p id="customerGoogleMessage">Use your Google account to securely access your orders and account across devices.</p><button class="primary" id="customerGoogleButton" type="button" onclick="customerGoogleLogin()">Continue with Google</button><button class="navbtn hide" id="customerGoogleSignOut" type="button" onclick="customerSignOut()">Sign out</button></div></div>
+  <div class="account-action" id="customerGoogleAccount"><div class="action-pin">G</div><div style="flex:1"><b id="customerGoogleStatus">Sign in to your customer account</b><p id="customerGoogleMessage">Use your Google account to securely access your orders and account across devices.</p><button class="primary" id="customerGoogleButton" type="button" onclick="customerGoogleLogin()">Continue with Google</button><button class="navbtn hide" id="customerGoogleSignOut" type="button" onclick="customerSignOut()">Sign out</button></div></div> 
+  <section class="account-action" id="customerPhoneAccount" style="display:block"><div style="width:100%"><b>Continue with phone number</b><p class="note">Use your phone number and app password. New accounts are verified by SMS.</p><div class="field"><label for="customerAccountPhone">Phone number</label><input id="customerAccountPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></div><div class="field"><label for="customerAccountPassword">App password</label><input id="customerAccountPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div><div class="formrow"><button class="primary" type="button" onclick="customerAccountPhoneLogin()">Sign in</button><button class="navbtn" type="button" onclick="customerAccountPhoneSignup()">Create account</button></div><div id="customerAccountOtpBox" class="hide"><div class="field"><label for="customerAccountOtp">SMS verification code</label><input id="customerAccountOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div><div class="formrow"><button class="primary" type="button" onclick="customerAccountVerifyOtp()">Verify phone</button><button class="navbtn" type="button" onclick="customerAccountResendOtp()">Resend code</button></div></div><p class="note" id="customerAccountAuthMessage" role="status" aria-live="polite"></p></div></section>
+  
   <div class="account-reward"><div class="reward-main"><b>Your Unite Naga points</b><span class="reward-count">0</span></div><div class="reward-sub">Discover local products and support Naga sellers.</div></div>
   <div class="account-shortcuts"><button onclick="showOrders()"><span class="shortcut-icon">▣</span><b>My Orders</b></button><button onclick="openWishlist()"><span class="shortcut-icon">♡</span><b>Wishlist</b></button></div>
   <h2 class="account-section-title">Actions Required</h2>
@@ -626,8 +628,8 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
           <div class="formrow"><button class="primary" type="button" id="sellerPhoneSignIn">Sign in</button><button class="navbtn" type="button" id="sellerPhoneSignUp">Create account</button></div>
         </form>
         <div id="sellerOtpBox" class="hide" style="margin-top:14px">
-          <div class="field"><label>SMS verification code</label><input id="sellerOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP"></div>
-          <button class="primary" type="button" id="sellerVerifyOtp">Verify phone number</button>
+          <div class="field"><label>SMS verification code</label><input id="sellerOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit code"></div>
+          <div class="formrow"><button class="primary" type="button" id="sellerVerifyOtp">Verify phone number</button><button class="navbtn" type="button" id="sellerResendOtp">Resend code</button></div>
         </div>
         <p class="note" id="sellerAuthMessage" role="status"></p>
       </div>
@@ -700,7 +702,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 <div class="modal-backdrop" id="wishlistModal"><div class="modal"><button class="product-detail-close" onclick="closeWishlist()" aria-label="Close wishlist">×</button><h2>Your wishlist</h2><p class="meta">Products you have saved on this device.</p><div id="wishlistItems" class="products"></div><div class="modal-actions"><button class="navbtn" onclick="closeWishlist()">Continue shopping</button></div></div></div>
 <div class="modal-backdrop" id="cartModal"><div class="modal"><h2>Your cart</h2><div id="cartLines"></div><div class="order-line"><b>Total</b><b id="cartTotal">₹0</b></div><div class="modal-actions"><button class="primary" onclick="continueToCheckout()">Continue to checkout</button><button class="navbtn" onclick="closeCart()">Keep shopping</button></div></div></div>
 <div class="modal-backdrop" id="checkoutModal"><div class="modal"><h2>Checkout</h2><p id="checkoutSummary"></p><div id="checkoutLocation" class="meta"></div>
-<div id="customerCheckoutAuth" class="hide"><h3>Sign in to continue</h3><p class="note">Use Google or your phone number and app password.</p><button class="primary" type="button" onclick="customerGoogleLogin()">Continue with Google</button><div class="field" style="margin-top:12px"><label>Phone number with country code</label><input id="customerPhone" type="tel" placeholder="+91XXXXXXXXXX"></div><div class="field"><label>App password</label><input id="customerPassword" type="password" minlength="8" placeholder="At least 8 characters"></div><div class="formrow"><button class="primary" type="button" onclick="customerPhoneLogin()">Sign in</button><button class="navbtn" type="button" onclick="customerPhoneSignup()">Create account</button></div><div id="customerOtpBox" class="hide"><div class="field"><label>SMS verification code</label><input id="customerOtp" inputmode="numeric" placeholder="OTP"></div><button class="primary" type="button" onclick="customerVerifyOtp()">Verify phone</button></div><p class="note" id="customerAuthMessage"></p></div>
+<div id="customerCheckoutAuth" class="hide"><h3>Sign in to continue</h3><p class="note">Use Google or your phone number and app password.</p><button class="primary" type="button" onclick="customerGoogleLogin()">Continue with Google</button><div class="field" style="margin-top:12px"><label>Phone number with country code</label><input id="customerPhone" type="tel" placeholder="+91XXXXXXXXXX"></div><div class="field"><label>App password</label><input id="customerPassword" type="password" minlength="8" placeholder="At least 8 characters"></div><div class="formrow"><button class="primary" type="button" onclick="customerPhoneLogin()">Sign in</button><button class="navbtn" type="button" onclick="customerPhoneSignup()">Create account</button></div><div id="customerOtpBox" class="hide"><div class="field"><label>SMS verification code</label><input id="customerOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div><div class="formrow"><button class="primary" type="button" onclick="customerVerifyOtp()">Verify phone</button><button class="navbtn" type="button" onclick="customerResendOtp()">Resend code</button></div></div><p class="note" id="customerAuthMessage"></p></div>
 <div id="checkoutConfirm"><div class="note" id="checkoutAccountStatus">Sign in required. Your location is required for delivery.</div><div class="modal-actions"><button class="primary" onclick="placeOrder()" id="createOrderButton">Create order · payment setup pending</button><button class="navbtn" onclick="openSettings()">Set location</button><button class="navbtn" onclick="closeCheckout()">Back</button></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -992,30 +994,23 @@ async function customerSignOut(){await uniteNagaDb.auth.signOut();signedInUser=n
 function updateCustomerGoogleAccount(){
  const signed=!!signedInUser;
  $('customerGoogleStatus').textContent=signed?'Signed in to Unite Naga':'Sign in to your customer account';
- $('customerGoogleMessage').textContent=signed?(signedInUser.email||signedInUser.phone||'Your Google account is connected.'):'Use your Google account to securely access your orders and account across devices.';
+ $('customerGoogleMessage').textContent=signed?(signedInUser.email||signedInUser.phone||'Your account is connected.'):'Use Google or your phone number to access your Unite Naga account.';
  $('customerGoogleButton').classList.toggle('hide',signed);
  $('customerGoogleSignOut').classList.toggle('hide',!signed);
+ $('customerPhoneAccount').classList.toggle('hide',signed);
 }
-async function customerPhoneLogin(){
- const phone=$('customerPhone').value.trim(),password=$('customerPassword').value;
- const {data,error}=await uniteNagaDb.auth.signInWithPassword({phone,password});
- if(error){$('customerAuthMessage').textContent=error.message;return}
- signedInUser=data.user;$('customerCheckoutAuth').classList.add('hide');$('checkoutConfirm').classList.remove('hide');$('checkoutAccountStatus').textContent='Signed in. Your order will be saved securely; payment setup is still pending.';
-}
-async function customerPhoneSignup(){
- const phone=$('customerPhone').value.trim(),password=$('customerPassword').value;
- if(password.length<8){$('customerAuthMessage').textContent='Use a password with at least 8 characters.';return}
- const {data,error}=await uniteNagaDb.auth.signUp({phone,password});
- if(error){$('customerAuthMessage').textContent=error.message;return}
- if(data.session){signedInUser=data.user;$('customerCheckoutAuth').classList.add('hide');$('checkoutConfirm').classList.remove('hide')}
- else{$('customerOtpBox').classList.remove('hide');$('customerAuthMessage').textContent='Enter the SMS code sent to your phone. SMS provider configuration is required.'}
-}
-async function customerVerifyOtp(){
- const phone=$('customerPhone').value.trim(),token=$('customerOtp').value.trim();
- const {data,error}=await uniteNagaDb.auth.verifyOtp({phone,token,type:'sms'});
- if(error){$('customerAuthMessage').textContent=error.message;return}
- signedInUser=data.user;$('customerOtpBox').classList.add('hide');$('customerCheckoutAuth').classList.add('hide');$('checkoutConfirm').classList.remove('hide');
-}
+function normalizeUnitePhone(raw){const v=String(raw||'').trim().replace(/[\\s().-]/g,'');if(/^\\d{10}$/.test(v))return '+91'+v;if(/^\\+\\d{10,15}$/.test(v))return v;return null}
+let customerPendingPhone=null,sellerPendingPhone=null;
+function customerAuthMessage(m){['customerAuthMessage','customerAccountAuthMessage'].forEach(id=>{const e=$(id);if(e)e.textContent=m})}
+async function finishCustomerPhoneAuth(user){signedInUser=user;customerPendingPhone=null;$('customerOtpBox').classList.add('hide');$('customerAccountOtpBox').classList.add('hide');$('customerCheckoutAuth').classList.add('hide');$('checkoutConfirm').classList.remove('hide');$('checkoutAccountStatus').textContent='Phone verified. You are signed in to Unite Naga.';$('accountUserName').textContent=user.user_metadata?.display_name||user.phone||'Customer';updateCustomerGoogleAccount();await loadCustomerOrders();toast('Phone sign-in successful')}
+async function customerPhoneLogin(){const phone=normalizeUnitePhone($('customerPhone').value),password=$('customerPassword').value;if(!phone){customerAuthMessage('Enter a valid phone number, e.g. +91 98765 43210.');return}if(!password){customerAuthMessage('Enter your app password.');return}const {data,error}=await uniteNagaDb.auth.signInWithPassword({phone,password});if(error){customerAuthMessage(error.message);return}await finishCustomerPhoneAuth(data.user)}
+async function customerPhoneSignup(){const phone=normalizeUnitePhone($('customerPhone').value),password=$('customerPassword').value;if(!phone){customerAuthMessage('Enter a valid phone number, e.g. +91 98765 43210.');return}if(password.length<8){customerAuthMessage('Use a password with at least 8 characters.');return}const {data,error}=await uniteNagaDb.auth.signUp({phone,password});if(error){customerAuthMessage(error.message);return}customerPendingPhone=phone;if(data.session&&data.user){await finishCustomerPhoneAuth(data.user);return}$('customerOtpBox').classList.remove('hide');customerAuthMessage('Enter the 6-digit SMS verification code sent to your phone. SMS delivery must be enabled for this to work.')}
+async function customerVerifyOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerPhone').value),token=$('customerOtp').value.trim();if(!phone||!/^\\d{6}$/.test(token)){customerAuthMessage('Enter the 6-digit SMS code.');return}const {data,error}=await uniteNagaDb.auth.verifyOtp({phone,token,type:'sms'});if(error){customerAuthMessage(error.message);return}await finishCustomerPhoneAuth(data.user)}
+async function customerResendOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerPhone').value);if(!phone){customerAuthMessage('Enter a valid phone number first.');return}const {error}=await uniteNagaDb.auth.resend({type:'signup',phone});customerAuthMessage(error?error.message:'A new verification code has been requested. Check your SMS messages.')}
+async function customerAccountPhoneLogin(){const phone=normalizeUnitePhone($('customerAccountPhone').value),password=$('customerAccountPassword').value;if(!phone){$('customerAccountAuthMessage').textContent='Enter a valid phone number, e.g. +91 98765 43210.';return}if(!password){$('customerAccountAuthMessage').textContent='Enter your app password.';return}const {data,error}=await uniteNagaDb.auth.signInWithPassword({phone,password});if(error){$('customerAccountAuthMessage').textContent=error.message;return}await finishCustomerPhoneAuth(data.user);$('customerAccountAuthMessage').textContent='Signed in successfully.'}
+async function customerAccountPhoneSignup(){const phone=normalizeUnitePhone($('customerAccountPhone').value),password=$('customerAccountPassword').value;if(!phone){$('customerAccountAuthMessage').textContent='Enter a valid phone number, e.g. +91 98765 43210.';return}if(password.length<8){$('customerAccountAuthMessage').textContent='Use a password with at least 8 characters.';return}const {data,error}=await uniteNagaDb.auth.signUp({phone,password});if(error){$('customerAccountAuthMessage').textContent=error.message;return}customerPendingPhone=phone;if(data.session&&data.user){await finishCustomerPhoneAuth(data.user);return}$('customerAccountOtpBox').classList.remove('hide');$('customerAccountAuthMessage').textContent='Enter the 6-digit SMS verification code sent to your phone.'}
+async function customerAccountVerifyOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerAccountPhone').value),token=$('customerAccountOtp').value.trim();if(!phone||!/^\\d{6}$/.test(token)){$('customerAccountAuthMessage').textContent='Enter the 6-digit SMS code.';return}const {data,error}=await uniteNagaDb.auth.verifyOtp({phone,token,type:'sms'});if(error){$('customerAccountAuthMessage').textContent=error.message;return}await finishCustomerPhoneAuth(data.user);$('customerAccountAuthMessage').textContent='Phone verified. Your account is ready.'}
+async function customerAccountResendOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerAccountPhone').value);if(!phone){$('customerAccountAuthMessage').textContent='Enter a valid phone number first.';return}const {error}=await uniteNagaDb.auth.resend({type:'signup',phone});$('customerAccountAuthMessage').textContent=error?error.message:'A new verification code has been requested. Check your SMS messages.'}
 async function loadCustomerOrders(){
  if(!signedInUser)return;
  const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_name,quantity)').order('created_at',{ascending:false}).limit(50);
@@ -1054,29 +1049,10 @@ async function refreshSellerBackend(){
   activeShopId=shops.find(x=>x.status==='active')?.id||shops[0]?.id||null;renderShops();await loadSellerProducts();
  }catch(error){$('sellerAuthMessage').textContent=error.message||'Could not connect to the seller database.';show('sellerSignedOut',true);show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false)}
 }
-async function sellerPhoneSignIn(){
- const phone=$('sellerAuthPhone').value.trim(),password=$('sellerAuthPassword').value;
- if(!phone||!password){$('sellerAuthMessage').textContent='Enter your phone number and password.';return}
- const {data,error}=await uniteNagaDb.auth.signInWithPassword({phone,password});
- if(error){$('sellerAuthMessage').textContent=error.message;return}
- signedInUser=data.user;await refreshSellerBackend();
-}
-async function sellerPhoneSignUp(){
- const phone=$('sellerAuthPhone').value.trim(),password=$('sellerAuthPassword').value,name=$('sellerAuthName').value.trim();
- if(!phone||!password||!name){$('sellerAuthMessage').textContent='Enter your name, phone number and password.';return}
- if(password.length<8){$('sellerAuthMessage').textContent='Use a password with at least 8 characters.';return}
- const {data,error}=await uniteNagaDb.auth.signUp({phone,password,options:{data:{display_name:name}}});
- if(error){$('sellerAuthMessage').textContent=error.message;return}
- if(data.session){signedInUser=data.user;await refreshSellerBackend()}
- else{$('sellerOtpBox').classList.remove('hide');$('sellerAuthMessage').textContent='A verification code was sent if SMS delivery is configured. Enter it above.'}
-}
-async function sellerVerifyOtp(){
- const phone=$('sellerAuthPhone').value.trim(),token=$('sellerOtp').value.trim();
- if(!token){$('sellerAuthMessage').textContent='Enter the SMS verification code.';return}
- const {data,error}=await uniteNagaDb.auth.verifyOtp({phone,token,type:'sms'});
- if(error){$('sellerAuthMessage').textContent=error.message;return}
- $('sellerOtpBox').classList.add('hide');signedInUser=data.user;await refreshSellerBackend();
-}
+async function sellerPhoneSignIn(){const phone=normalizeUnitePhone($('sellerAuthPhone').value),password=$('sellerAuthPassword').value;if(!phone||!password){$('sellerAuthMessage').textContent='Enter a valid phone number and your app password.';return}const {data,error}=await uniteNagaDb.auth.signInWithPassword({phone,password});if(error){$('sellerAuthMessage').textContent=error.message;return}signedInUser=data.user;await refreshSellerBackend()}
+async function sellerPhoneSignUp(){const phone=normalizeUnitePhone($('sellerAuthPhone').value),password=$('sellerAuthPassword').value,name=$('sellerAuthName').value.trim();if(!phone||!password||!name){$('sellerAuthMessage').textContent='Enter your name, a valid phone number and app password.';return}if(password.length<8){$('sellerAuthMessage').textContent='Use a password with at least 8 characters.';return}const {data,error}=await uniteNagaDb.auth.signUp({phone,password,options:{data:{display_name:name}}});if(error){$('sellerAuthMessage').textContent=error.message;return}sellerPendingPhone=phone;if(data.session&&data.user){signedInUser=data.user;await refreshSellerBackend();return}$('sellerOtpBox').classList.remove('hide');$('sellerAuthMessage').textContent='Enter the 6-digit SMS verification code sent to your phone. SMS delivery must be enabled.'}
+async function sellerVerifyOtp(){const phone=sellerPendingPhone||normalizeUnitePhone($('sellerAuthPhone').value),token=$('sellerOtp').value.trim();if(!phone||!/^\\d{6}$/.test(token)){$('sellerAuthMessage').textContent='Enter the 6-digit SMS verification code.';return}const {data,error}=await uniteNagaDb.auth.verifyOtp({phone,token,type:'sms'});if(error){$('sellerAuthMessage').textContent=error.message;return}$('sellerOtpBox').classList.add('hide');sellerPendingPhone=null;signedInUser=data.user;await refreshSellerBackend()}
+async function sellerResendOtp(){const phone=sellerPendingPhone||normalizeUnitePhone($('sellerAuthPhone').value);if(!phone){$('sellerAuthMessage').textContent='Enter a valid phone number first.';return}const {error}=await uniteNagaDb.auth.resend({type:'signup',phone});$('sellerAuthMessage').textContent=error?error.message:'A new verification code has been requested. Check your SMS messages.'}
 async function sellerGoogleLogin(){await startGoogleLogin('business')}
 async function submitSellerApplication(event){
  event.preventDefault();if(!signedInUser){toast('Sign in first');return}
@@ -1090,6 +1066,7 @@ $('googleSellerLogin').addEventListener('click',sellerGoogleLogin);
 $('sellerPhoneSignIn').addEventListener('click',sellerPhoneSignIn);
 $('sellerPhoneSignUp').addEventListener('click',sellerPhoneSignUp);
 $('sellerVerifyOtp').addEventListener('click',sellerVerifyOtp);
+$('sellerResendOtp').addEventListener('click',sellerResendOtp);
 $('sellerApplicationForm').addEventListener('submit',submitSellerApplication);
 ['sellerSignOut','sellerSignOutFromApply','sellerSignOutPending'].forEach(id=>$(id).addEventListener('click',sellerSignOut));
 async function restoreAuthSession(){
