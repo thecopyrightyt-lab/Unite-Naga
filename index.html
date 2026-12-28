@@ -1005,14 +1005,19 @@ function updateCustomerGoogleAccount(){
 }
 async function refreshCustomerAccountPanel(){
  try{
-  const {data,error}=await uniteNagaDb.auth.getUser();
+  // Match the proven Naga Gaming Top-up flow: restore the persisted Supabase session,
+  // then render its user. getSession() avoids a second network user lookup here.
+  const {data,error}=await uniteNagaDb.auth.getSession();
   if(error)throw error;
-  signedInUser=data.user||null;
+  const sessionUser=data.session?.user||null;
+  if(!authStateRevision||authStateRevision===0)signedInUser=sessionUser;
   updateCustomerGoogleAccount();
   $('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';
   if(signedInUser)await loadCustomerOrders();
  }catch(error){
   console.warn('Could not refresh customer account panel:',error);
+  $('customerGoogleStatus').textContent='Could not check your sign-in';
+  $('customerGoogleMessage').textContent=error.message||'Please refresh and try again.';
   updateCustomerGoogleAccount();
  }
 }
@@ -1088,11 +1093,16 @@ $('sellerResendOtp').addEventListener('click',sellerResendOtp);
 $('sellerApplicationForm').addEventListener('submit',submitSellerApplication);
 ['sellerSignOut','sellerSignOutFromApply','sellerSignOutPending'].forEach(id=>$(id).addEventListener('click',sellerSignOut));
 function uniteUserLabel(user){return user?.user_metadata?.display_name||user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split('@')[0]||user?.phone||'User'}
+let authStateRevision=0;
 async function restoreAuthSession(){
+ const revisionAtStart=authStateRevision;
  try{
+  // Same startup sequence as the working Naga Gaming Top-up website.
   const {data,error}=await uniteNagaDb.auth.getSession();
   if(error)throw error;
-  signedInUser=data.session?.user||null;
+  // An auth event newer than this read always wins; never overwrite a fresh
+  // Google callback session with an older initial null snapshot.
+  if(authStateRevision===revisionAtStart)signedInUser=data.session?.user||null;
   updateCustomerGoogleAccount();
   $('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';
   if(signedInUser)await loadCustomerOrders();
@@ -1104,6 +1114,7 @@ async function restoreAuthSession(){
  }
 }
 uniteNagaDb.auth.onAuthStateChange((event,session)=>{
+ authStateRevision++;
  signedInUser=session?.user||null;
  updateCustomerGoogleAccount();
  if(signedInUser)$('accountUserName').textContent=uniteUserLabel(signedInUser);
