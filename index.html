@@ -119,6 +119,47 @@ body.theme-everyday .add{background:#edf7ed;color:#287a49;border-color:#cfe4d0}
 .membership-state{font-size:10px;color:#b77932;font-weight:800}.shop-price{display:grid;text-align:right;gap:2px}.shop-price b{font:850 16px Manrope,sans-serif}
 @media(max-width:650px){.membership-rates{grid-template-columns:1fr 1fr}.membership-rates>div:last-child{grid-column:1/-1}.shop-create{grid-template-columns:1fr}.shop-row{flex-wrap:wrap}.shop-details{min-width:calc(100% - 65px);flex:1}.shop-price{margin-left:55px;text-align:left}.shop-row .smallbtn{margin-left:auto}}
 .seller-auth-box{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--paper);color:var(--ink)}.seller-auth-box h3{margin:0 0 8px;font:850 19px Manrope,sans-serif}.seller-auth-box .field{max-width:520px}.seller-auth-box .primary,.seller-auth-box .navbtn{min-height:42px}.seller-auth-box #googleSellerLogin{background:#26221f;color:#fff}.seller-auth-box .formrow{max-width:520px}@media(max-width:520px){.seller-auth-box{padding:14px}.seller-auth-box .formrow{grid-template-columns:1fr}}
+</style><style>
+/* Naga Special storefront — marketplace-first mobile refinement */
+:root{--ink:#15233f;--muted:#66738a;--orange:#f0a51b;--orange2:#ffd15a;--cream:#f5f7fb;--paper:#fff;--line:#e5eaf2;--shadow:0 12px 32px rgba(19,43,82,.09)}
+body{background:#f4f6fa;color:var(--ink);font-family:'DM Sans',Inter,ui-sans-serif,system-ui,sans-serif}
+.topbar{background:#123f86;color:#fff;border-bottom:0;box-shadow:0 5px 20px #092d661a}
+.nav{min-height:72px}.brand{color:#fff}.brandmark{background:linear-gradient(145deg,#ffe27a,#f2aa1c);color:#173c77;box-shadow:0 5px 12px #001b4a30}
+.location{color:#d9e8ff!important}.location b{color:#fff}
+.search input{border:1px solid #d8e2f0;border-radius:13px;background:#fff;height:46px}
+.hero{min-height:300px;border-radius:25px;padding:36px 40px;background:linear-gradient(112deg,#0c2d63 0%,#164f9e 58%,#237bc1 100%);box-shadow:0 16px 38px #153d7626}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 83% 15%,#ffd56a38,transparent 25%),repeating-linear-gradient(135deg,transparent 0 30px,#ffffff08 31px 33px);pointer-events:none}
+.hero:after{width:360px;height:360px;right:4%;top:-75px;background:radial-gradient(circle,#ffdc8050,transparent 68%)}
+.hero h1{font-family:Manrope,sans-serif;letter-spacing:-2px;font-size:clamp(37px,5vw,58px)}
+.hero p{color:#e1edff;max-width:460px}.eyebrow{color:#ffdf8b}
+.hero .primary{background:#ffd45b;color:#173c77;border-radius:12px}
+.hero-art{font-size:140px;right:8%;filter:drop-shadow(0 14px 20px #071b3d70)}
+.offer-card{background:linear-gradient(125deg,#164c94,#287dc2 72%,#50a6d8);border-radius:17px}
+.offer-card.alt{background:linear-gradient(125deg,#a23e27,#d66a36 72%,#f1a33a)}
+.offer-card h3{font-family:Manrope,sans-serif}
+.section-head h2{font-family:Manrope,sans-serif;color:#172b4d}
+.home-subcats{padding:5px 0 13px;scrollbar-width:none}.home-subcats::-webkit-scrollbar{display:none}
+.home-subcats button{border-color:#dce5f2;color:#174783;box-shadow:0 2px 7px #173e7510}
+.home-subcats button:active{background:#eaf2ff}
+.heritage-collections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 22px}
+.heritage-tile{min-height:112px;border:1px solid #e3e9f2;border-radius:17px;padding:14px;display:flex;align-items:center;gap:10px;text-align:left;color:#17345f;position:relative;overflow:hidden;box-shadow:0 5px 16px #102c5510}
+.heritage-tile:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-30px;bottom:-38px;background:#ffffff70}
+.heritage-tile.textile{background:linear-gradient(130deg,#e7f1ff,#f5f8ff)}
+.heritage-tile.attire{background:linear-gradient(130deg,#fff0e6,#fff8f1)}
+.heritage-tile.craft{background:linear-gradient(130deg,#f2edff,#faf8ff)}
+.heritage-icon{font-size:32px;flex:0 0 auto}.heritage-copy{display:grid;gap:4px;min-width:0;z-index:1}.heritage-copy b{font:800 13px Manrope,sans-serif}.heritage-copy small{font-size:11px;color:#687790}.heritage-arrow{margin-left:auto;align-self:flex-start;font-size:17px;color:#2c5d9d;z-index:1}
+.categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cat{border:1px solid #e3e9f2;border-radius:15px;box-shadow:0 3px 12px #15365f0b}
+.cat.selected{background:#eaf2ff;border-color:#8bb8ef}
+.product{border:1px solid #e5eaf2;border-radius:17px;box-shadow:0 5px 18px #15365f0c}
+.product:hover{box-shadow:0 12px 28px #15365f18}
+.photo{height:178px;background:linear-gradient(135deg,#eaf1fb,#dce8f8);color:#1d4c88}
+.photo .tag{background:#fff3cf;color:#80550a;border:1px solid #f6df9c}
+.product-info h3{font-family:Manrope,sans-serif;color:#182d50}
+.meta{color:#718098}.price{color:#173d78}.add{background:#fff3cf;border:1px solid #f5df9d;color:#80550a;border-radius:9px}
+.add:hover{background:#f1b52d;color:#142b50}
+.bottom-nav button.active{color:#174f9b}.bottom-nav{border-top-color:#e3e9f2}
+@media(max-width:700px){.hero{min-height:224px;padding:24px 20px}.hero h1{font-size:34px;max-width:285px}.hero p{max-width:255px;font-size:13px}.hero-art{font-size:78px;right:0;bottom:10px}.heritage-collections{grid-template-columns:1fr;gap:8px;margin:7px 0 18px}.heritage-tile{min-height:76px;padding:10px 13px}.heritage-icon{font-size:27px}.heritage-copy b{font-size:12px}.heritage-copy small{font-size:10px}.categories{grid-template-columns:repeat(4,minmax(0,1fr))}.offer-card{min-height:142px}}
 </style></head>
 <body>
 <header class="topbar"><div class="nav">
@@ -131,8 +172,8 @@ body.theme-everyday .add{background:#edf7ed;color:#287a49;border-color:#cfe4d0}
 
   <section class="hero" id="homeHero"><div class="hero-copy"><div class="eyebrow">MADE IN NAGALAND · ROOTED IN CULTURE</div><h1>Naga style.<br>Our identity.</h1><p>Discover traditional dresses, handwoven shawls and Naga special creations from local sellers.</p><button class="primary" onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})">Explore Naga collection ↗</button></div><div class="hero-art">🧣</div></section>
 <div id="discoverCategories"><div class="offer-strip"><article class="offer-card"><small>Unite Naga offers</small><h3>Naga Special<br>Spotlight</h3><p>Celebrate local craft and culture</p><span class="offer-art">👘</span></article><article class="offer-card alt"><small>Local favourites</small><h3>Wear your<br>heritage</h3><p>Explore traditional styles</p><span class="offer-art">🧵</span></article></div>
-<div class="section-head"><div><h2>Explore Naga Special</h2><p>Traditional dresses, shawls and ornaments.</p></div></div><div class="home-subcats"><button onclick="chooseCategory('Naga Special')">👘 Naga Dresses</button><button onclick="chooseCategory('Naga Ornaments')">📿 Ornaments</button><button onclick="goPage(2,null)">🍲 Food & Dining</button><button onclick="goPage(3,null)">👗 Fashion</button><button onclick="goPage(4,null)">▦ Everyday</button></div><section class="categories" id="categories"></section></div><section id="catalogue">
-    <div class="section-head"><div><h2 id="catalogueTitle">Popular near you</h2><p>Local picks, ready to discover.</p></div><div class="filters" id="filters"><button class="chip active" data-filter="all">All</button><button class="chip" data-filter="popular">Popular</button><button class="chip" data-filter="new">New</button></div></div>
+<div class="section-head"><div><h2>Explore Naga Special</h2><p>Traditional dresses, shawls and ornaments.</p></div></div><div class="home-subcats"><button onclick="chooseCategory('Naga Special')">👘 Naga Traditional Wear</button><button onclick="chooseCategory('Naga Ornaments')">📿 Beadwork & Ornaments</button><button onclick="chooseCategory('Fashion & Clothing')">🧵 Clothing & Textiles</button><button onclick="goPage(2,null)">🍲 Food & Dining</button><button onclick="goPage(4,null)">▦ Everyday</button></div><div class="heritage-collections" aria-label="Shop Naga collections"><button class="heritage-tile textile" onclick="chooseCategory('Naga Special')"><span class="heritage-icon">🧣</span><span class="heritage-copy"><b>Handwoven stories</b><small>Shawls & textiles</small></span><span class="heritage-arrow">↗</span></button><button class="heritage-tile attire" onclick="chooseCategory('Fashion & Clothing')"><span class="heritage-icon">👘</span><span class="heritage-copy"><b>Wear your roots</b><small>Traditional clothing</small></span><span class="heritage-arrow">↗</span></button><button class="heritage-tile craft" onclick="chooseCategory('Naga Ornaments')"><span class="heritage-icon">📿</span><span class="heritage-copy"><b>Crafted heritage</b><small>Beads & ornaments</small></span><span class="heritage-arrow">↗</span></button></div><section class="categories" id="categories"></section></div><section id="catalogue">
+    <div class="section-head"><div><h2 id="catalogueTitle">Discover Naga Special</h2><p>Traditional wear, handwoven textiles and local craftsmanship.</p></div><div class="filters" id="filters"><button class="chip active" data-filter="all">All</button><button class="chip" data-filter="popular">Popular</button><button class="chip" data-filter="new">New</button></div></div>
     <div class="products" id="products"></div>
   </section>
   <section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
