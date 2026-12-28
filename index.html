@@ -706,7 +706,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 <script>
 const SUPABASE_URL='https://ivyqmjslacrowinlsfhy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5PH73Sw2zufDYU7k3SQZKg_wTgtoWSh';
-const uniteNagaDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const uniteNagaDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});
 let signedInUser=null,sellerRecord=null,sellerAuthBusy=false;
 const cats=[
  ['🍛','Food & Meals'],['🧵','Naga Ornaments'],['🏵️','Naga Special'],['🛒','Groceries'],['🥬','Fruits & Vegetables'],['🐟','Meat & Seafood'],['🥐','Bakery & Sweets'],['🧋','Snacks & Drinks'],
@@ -1078,8 +1078,25 @@ $('sellerPhoneSignUp').addEventListener('click',sellerPhoneSignUp);
 $('sellerVerifyOtp').addEventListener('click',sellerVerifyOtp);
 $('sellerApplicationForm').addEventListener('submit',submitSellerApplication);
 ['sellerSignOut','sellerSignOutFromApply','sellerSignOutPending'].forEach(id=>$(id).addEventListener('click',sellerSignOut));
-uniteNagaDb.auth.onAuthStateChange((_event,session)=>{
+async function restoreAuthSession(){
+ try{
+  const {data,error}=await uniteNagaDb.auth.getSession();
+  if(error)throw error;
+  signedInUser=data.session?.user||null;
+  updateCustomerGoogleAccount();
+  $('accountUserName').textContent=signedInUser?(signedInUser.user_metadata?.full_name||signedInUser.email?.split('@')[0]||'User'):'User';
+  if(signedInUser)await loadCustomerOrders();
+  if(mode==='seller')await refreshSellerBackend();
+ }catch(error){
+  console.error('Unite Naga session restore failed:',error);
+  $('customerGoogleStatus').textContent='Unable to restore sign-in';
+  $('customerGoogleMessage').textContent='Please refresh the page and try again. '+(error.message||'');
+ }
+}
+uniteNagaDb.auth.onAuthStateChange((event,session)=>{
  signedInUser=session?.user||null;
+ updateCustomerGoogleAccount();
+ if(signedInUser)$('accountUserName').textContent=signedInUser.user_metadata?.full_name||signedInUser.email?.split('@')[0]||'User';
  setTimeout(async()=>{
   const intent=localStorage.getItem('unite_naga_oauth_intent');
   if(session?.user&&intent){
@@ -1088,11 +1105,11 @@ uniteNagaDb.auth.onAuthStateChange((_event,session)=>{
    else{setMode('customer');updateCustomerGoogleAccount();$('accountUserName').textContent=session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'User';if($('checkoutModal').classList.contains('show')){$('customerCheckoutAuth').classList.add('hide');$('checkoutConfirm').classList.remove('hide');$('checkoutAccountStatus').textContent='Google sign-in successful. Your order can continue.'}await loadCustomerOrders();toast('Google sign-in successful')}
   }else if(mode==='seller'){await refreshSellerBackend()}
   else if(session?.user){updateCustomerGoogleAccount();await loadCustomerOrders()}
-  else{updateCustomerGoogleAccount()}
+  else{updateCustomerGoogleAccount();$('accountUserName').textContent='User'}
  },0);
 });
 
-renderCats();applyTheme();renderProducts();renderInventory();renderShops();renderOrders();renderCart();updateCustomerGoogleAccount();uniteNagaDb.auth.getUser().then(({data})=>{signedInUser=data.user||null;updateCustomerGoogleAccount();if(signedInUser)loadCustomerOrders()});loadPublicCatalogue();
+renderCats();applyTheme();renderProducts();renderInventory();renderShops();renderOrders();renderCart();updateCustomerGoogleAccount();restoreAuthSession();loadPublicCatalogue();
 </script>
 </body>
 </html>
