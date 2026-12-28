@@ -878,7 +878,7 @@ function renderInventory(){
  const current=items.filter(x=>String(x.shop_id)===String(activeShopId));
  $('inventory').innerHTML=current.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No products in this shop yet. Add your first product after membership activation.</p>';
 }
-function bottomNavigate(target){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');updateCustomerGoogleAccount();$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';window.scrollTo({top:0,behavior:'smooth'})}}
+function bottomNavigate(target){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');updateCustomerGoogleAccount();refreshCustomerAccountPanel();$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';window.scrollTo({top:0,behavior:'smooth'})}}
 function saveWishlist(){localStorage.setItem('unite_naga_wishlist',JSON.stringify(wishlist))}
 function isWishlisted(id){return wishlist.some(x=>String(x)===String(id))}
 function toggleWishlist(id){const p=items.find(x=>String(x.id)===String(id));if(!p)return;if(isWishlisted(id)){wishlist=wishlist.filter(x=>String(x)!==String(id));toast('Removed from wishlist')}else{wishlist.push(id);toast('Saved to your wishlist')}saveWishlist();renderProducts();if(activeProductId&&String(activeProductId)===String(id)&&$('productModal').classList.contains('show'))openProduct(id);if($('wishlistModal')?.classList.contains('show'))renderWishlist()}
@@ -992,12 +992,29 @@ async function startGoogleLogin(intent){
 async function customerGoogleLogin(){await startGoogleLogin('customer')}
 async function customerSignOut(){await uniteNagaDb.auth.signOut();signedInUser=null;updateCustomerGoogleAccount();$('accountUserName').textContent='User';toast('Signed out')}
 function updateCustomerGoogleAccount(){
- const signed=!!signedInUser;
- $('customerGoogleStatus').textContent=signed?'Signed in to Unite Naga':'Sign in to your customer account';
- $('customerGoogleMessage').textContent=signed?(signedInUser.email||signedInUser.phone||'Your account is connected.'):'Use Google or your phone number to access your Unite Naga account.';
+ const user=signedInUser;
+ const signed=!!user;
+ const provider=user?.app_metadata?.provider||user?.identities?.find(x=>x.provider)?.provider||'';
+ const isGoogle=provider==='google';
+ const identity=user?.email||user?.phone||'Account connected';
+ $('customerGoogleStatus').textContent=signed?(isGoogle?'Google account connected':'Signed in to Unite Naga'):'Sign in to your customer account';
+ $('customerGoogleMessage').textContent=signed?(isGoogle?'Google account: '+identity:'Signed in with '+(provider||'your account')+' · '+identity):'Use Google or your phone number to access your Unite Naga account.';
  $('customerGoogleButton').classList.toggle('hide',signed);
  $('customerGoogleSignOut').classList.toggle('hide',!signed);
  $('customerPhoneAccount').classList.toggle('hide',signed);
+}
+async function refreshCustomerAccountPanel(){
+ try{
+  const {data,error}=await uniteNagaDb.auth.getUser();
+  if(error)throw error;
+  signedInUser=data.user||null;
+  updateCustomerGoogleAccount();
+  $('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';
+  if(signedInUser)await loadCustomerOrders();
+ }catch(error){
+  console.warn('Could not refresh customer account panel:',error);
+  updateCustomerGoogleAccount();
+ }
 }
 function normalizeUnitePhone(raw){const v=String(raw||'').trim().replace(/[\s().-]/g,'');if(/^\d{10}$/.test(v))return '+91'+v;if(/^\+\d{10,15}$/.test(v))return v;return null}
 function formatUnitePhoneAuthError(error){const code=String(error?.code||error?.message||'');if(code.includes('phone_provider_disabled'))return 'Phone sign-up is temporarily unavailable. Phone login must be enabled in Supabase Auth and an SMS provider configured before OTP can be sent.';if(code.includes('invalid_credentials'))return 'Phone number or password is incorrect.';if(code.toLowerCase().includes('sms'))return 'SMS verification is not available right now. Please try again later.';return error?.message||'Phone authentication failed. Please try again.'}
