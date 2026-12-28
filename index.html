@@ -654,7 +654,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 <div class="shop-manager-head"><div><span class="eyebrow" style="color:var(--green)">YOUR BUSINESS HUB</span><h3>My shops</h3><p class="meta">One Business Account can manage multiple shops, each with its own membership.</p></div><div class="shop-count" id="shopCount">0 shops</div></div>
 <div class="membership-rates"><div><small>First shop</small><b>₹199<span>/month</span></b></div><div><small>Second shop</small><b>₹119<span>/month</span></b></div><div><small>Combined · 2 shops</small><b>₹318<span>/month</span></b></div></div>
 <form id="shopForm" class="shop-create"><div class="field"><label>New shop name</label><input id="newShopName" required maxlength="60" placeholder="e.g. Dimapur Fresh Market"></div><div class="field"><label>Shop category</label><select id="newShopCategory"><option>Food & Restaurants</option><option>Fashion & Clothing</option><option>Fresh & Vegetables</option><option>Groceries</option><option>Electronics</option><option>Other</option></select></div><button class="primary" type="submit">＋ Register another shop</button></form>
-<div class="shop-list" id="shopList"></div><div class="membership-gate" id="membershipGate" role="status"><b>Membership required to start selling</b><p id="membershipGateText">Select a shop to view its membership status. Product listing unlocks only after the shop membership is active.</p><span>Secure membership checkout is not connected yet. No payment will be collected from this screen.</span></div><p class="note">Each shop has a separate monthly membership. An expired membership pauses that shop only.</p></section>
+<div class="shop-list" id="shopList"></div><div class="membership-gate" id="membershipGate" role="status"><b>Membership required to start selling</b><p id="membershipGateText">Select a shop to view its membership status. Product listing unlocks only after the shop membership is active.</p><span>Membership checkout is being integrated. Payments are not accepted here yet. Never send membership fees to a personal account.</span></div><p class="note">Each shop has a separate monthly membership. An expired membership pauses that shop only.</p></section>
 <div class="seller-grid" id="sellerInventorySection" style="display:none">
       <div class="formbox">
         <h3 id="formTitle">Add a product</h3>
@@ -738,12 +738,12 @@ const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('unite_naga_items',JSON.stringify(items))}
 function saveShops(){localStorage.setItem('unite_naga_shops',JSON.stringify(shops))}
 function membershipCost(index){return index===0?199:index===1?119:null}
-function hasActiveMembership(shopId){const shop=shops.find(x=>String(x.id)===String(shopId));return !!shop&&shop.status==='active'&&!!shop.membership&&!!shop.membership.current_period_end&&new Date(shop.membership.current_period_end)>new Date()}
+function hasActiveMembership(shopId){const shop=shops.find(x=>String(x.id)===String(shopId));return !!shop&&shop.is_active===true&&shop.status==='active'&&!!shop.membership&&!!shop.membership.current_period_end&&new Date(shop.membership.current_period_end)>new Date()}
 function updateMembershipGate(){
  const selected=shops.find(x=>String(x.id)===String(activeShopId));
  const active=hasActiveMembership(activeShopId);
  const gate=$('membershipGate'),inventory=$('sellerInventorySection');
- if(gate){gate.classList.toggle('hide',active);$('membershipGateText').textContent=!selected?'Register a shop to begin. Each shop needs its own active monthly membership.':selected.status==='paused'?'The membership for '+selected.name+' has expired. Renew it to resume selling.':'Activate the '+(membershipCost(shops.findIndex(x=>x.id===selected.id))===null?'monthly':'₹'+membershipCost(shops.findIndex(x=>x.id===selected.id))+'/month')+' membership for '+selected.name+' before adding products.'}
+ if(gate){gate.classList.toggle('hide',active);$('membershipGateText').textContent=!selected?'Register a shop to begin. Each shop needs its own active monthly membership.':selected.status==='paused'?'The membership for '+selected.name+' has expired. Renew it to resume selling.':selected.status==='activation_pending'?'Your membership payment is recorded, but shop activation is still pending. Contact Unite Naga support before listing products.':'Activate the '+(membershipCost(shops.findIndex(x=>x.id===selected.id))===null?'monthly':'₹'+membershipCost(shops.findIndex(x=>x.id===selected.id))+'/month')+' membership for '+selected.name+' before adding products.'}
  if(inventory)inventory.style.display=active?'grid':'none';
 }
 function renderShops(){
@@ -751,7 +751,7 @@ function renderShops(){
  $('shopCount').textContent=shops.length+' '+(shops.length===1?'shop':'shops');
  list.innerHTML=shops.map((shop,index)=>{
   const price=membershipCost(index),priceText=price===null?'Pricing to be confirmed':'₹'+price,priceSub=price===null?'monthly':'/ month';
-  const state=shop.status==='active'?'● Active · selling enabled':shop.status==='paused'?'⏸ Expired · selling paused':'🔒 Membership required';
+  const state=shop.status==='active'?'● Active · selling enabled':shop.status==='paused'?'⏸ Expired · selling paused':shop.status==='activation_pending'?'◷ Payment verified · activation pending':'🔒 Membership required';
   return '<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':index===1?'Second shop':'Additional shop')+'</small><span class="membership-state">'+state+'</span></div><div class="shop-price"><b>'+priceText+'</b><small>'+priceSub+'</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>';
  }).join('')||'<p class="note">No shops registered yet. Register your first shop to continue.</p>';
  updateMembershipGate();
@@ -764,7 +764,7 @@ async function registerShop(event){
  if(shops.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('A shop with this name already exists');return}
  const {data,error}=await uniteNagaDb.from('shops').insert({owner_id:signedInUser.id,name,category:$('newShopCategory').value}).select('id,name,category,is_active').single();
  if(error){toast(error.message||'Could not register shop');return}
- shops.push({...data,status:'pending'});activeShopId=data.id;$('newShopName').value='';renderShops();$('itemShop').value=name;await loadSellerProducts();toast('Shop registered. Membership checkout will follow after setup.')
+ shops.push({...data,status:'pending'});activeShopId=data.id;$('newShopName').value='';renderShops();$('itemShop').value=name;await loadSellerProducts();toast('Shop registered. Choose its membership plan; secure checkout is being prepared.')
 }
 
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
@@ -1022,7 +1022,7 @@ async function refreshSellerBackend(){
     const ids=shops.map(x=>x.id);
     const {data:memberships,error:membershipError}=await uniteNagaDb.from('shop_memberships').select('shop_id,status,current_period_end,amount_inr').in('shop_id',ids);
     if(membershipError)throw membershipError;
-    shops=shops.map(shop=>{const m=(memberships||[]).find(x=>x.shop_id===shop.id&&x.status==='active'&&x.current_period_end&&new Date(x.current_period_end)>new Date());return {...shop,status:m?'active':shop.is_active?'paused':'pending',membership:m||null}});
+    shops=shops.map(shop=>{const m=(memberships||[]).find(x=>x.shop_id===shop.id&&x.status==='active'&&x.current_period_end&&new Date(x.current_period_end)>new Date());return {...shop,status:m&&shop.is_active?'active':m?'activation_pending':shop.is_active?'paused':'pending',membership:m||null}});
   }
   activeShopId=shops.find(x=>x.status==='active')?.id||shops[0]?.id||null;renderShops();await loadSellerProducts();
  }catch(error){$('sellerAuthMessage').textContent=error.message||'Could not connect to the seller database.';show('sellerSignedOut',true);show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false)}
