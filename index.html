@@ -609,7 +609,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
   <h2 class="account-section-title">Actions Required</h2>
   <article class="account-action"><div class="action-pin">⌖</div><div><p>Keep your delivery details updated to help sellers fulfil your orders smoothly.</p><button onclick="editDeliveryDetails()">Update Address&nbsp; ›</button></div></article>
   <h2 class="account-section-title">Your Account</h2>
-  <div class="account-links"><button onclick="showOrders()"><span>▤</span><div><b>Order history</b><small>Track and review your purchases</small></div><i>›</i></button><button onclick="openSettings()"><span>⚙</span><div><b>Account settings</b><small>Sign-in and account preferences</small></div><i>›</i></button><button onclick="setMode('seller')"><span>⌂</span><div><b>Seller / Business account</b><small>Register and manage your business and shops</small></div><i>›</i></button></div>
+  <div class="account-links"><button onclick="showOrders()"><span>▤</span><div><b>Order history</b><small>Track and review your purchases</small></div><i>›</i></button><button onclick="openSettings()"><span>⚙</span><div><b>Account settings</b><small>Sign-in and account preferences</small></div><i>›</i></button><button onclick="setMode('seller')"><span>⌂</span><div><b>Business Account</b><small>Register and manage your business and shops</small></div><i>›</i></button></div>
 </section>
 <section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
 <section class="seller-panel" id="sellerPanel">
@@ -844,13 +844,27 @@ async function placeOrder(){
 function renderOrders(){
  $('ordersList').innerHTML=orders.length?orders.map(o=>{
   const safeId=escapeHtml(o.id);
-  const safeStatus=escapeHtml(o.status);
+  const statusLabels={pending_payment:'Awaiting payment · not paid',paid:'Paid · awaiting shop',accepted:'Accepted by shop',preparing:'Preparing',ready:'Ready',out_for_delivery:'Out for delivery',completed:'Completed',cancelled:'Cancelled',payment_failed:'Payment failed',refunded:'Refunded'};
+  const safeStatus=escapeHtml(statusLabels[o.status]||o.status);
   const names=(Array.isArray(o.items)?o.items:[]).map(i=>escapeHtml(i.name)).join(', ');
   const remaining=600000-(Date.now()-Number(o.createdAt||0));
-  return '<div class="order-line"><div><b>'+safeId+'</b><div class="meta">'+names+' · ₹'+Number(o.total||0).toLocaleString('en-IN')+'</div><small>'+safeStatus+'</small></div>'+(o.status==='Placed'&&remaining>0?'<button class="smallbtn danger" data-cancel-order="'+safeId+'">Cancel · '+Math.ceil(remaining/60000)+' min left</button>':o.status==='Placed'?'<span class="meta">Cancellation window ended</span>':'')+'</div>';
+  const cancelButton=o.status==='pending_payment'&&remaining>0?'<button class="smallbtn danger" data-cancel-order="'+safeId+'">Cancel · '+Math.ceil(remaining/60000)+' min left</button>':o.status==='pending_payment'?'<span class="meta">Cancellation window ended</span>':'';
+  return '<div class="order-line"><div><b>'+safeId+'</b><div class="meta">'+names+' · ₹'+Number(o.total||0).toLocaleString('en-IN')+'</div><small>'+safeStatus+'</small></div>'+cancelButton+'</div>';
  }).join(''):'No orders yet.';
 }
-function cancelOrder(id){const o=orders.find(x=>x.id===id);if(!o||o.status!=='Placed')return;if(Date.now()-o.createdAt>600000){toast('The 10-minute cancellation window has ended');renderOrders();return}o.status='Cancelled';localStorage.setItem('unite_naga_orders',JSON.stringify(orders));renderOrders();toast('Order cancelled. Repeated cancellations may be reviewed under the customer policy.')}
+async function cancelOrder(orderNumber){
+ const order=orders.find(x=>x.id===orderNumber);
+ if(!order||order.status!=='pending_payment'){toast('This order is no longer eligible for cancellation.');return}
+ if(Date.now()-Number(order.createdAt||0)>600000){toast('The 10-minute cancellation window has ended');renderOrders();return}
+ if(!confirm('Cancel this order? This action cannot be undone.'))return;
+ try{
+  const {data,error}=await uniteNagaDb.functions.invoke('cancel-order',{body:{order_id:order.dbId}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  await loadCustomerOrders();
+  toast('Order cancelled successfully.');
+ }catch(error){toast(error.message||'Could not cancel this order. Please try again.');await loadCustomerOrders()}
+}
 
 function renderProducts(){
  const q=$('search').value.toLowerCase();
