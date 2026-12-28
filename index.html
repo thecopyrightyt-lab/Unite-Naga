@@ -603,6 +603,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
   </section>
   <section class="account-page hide" id="accountPanel">
   <div class="account-top"><div><div class="account-greeting">Hey, <span id="accountUserName">User</span></div><p>Welcome to your Unite Naga account</p></div><button class="account-help" onclick="openSettings()">♧ &nbsp;Help</button></div>
+  <div class="account-action" id="customerGoogleAccount"><div class="action-pin">G</div><div style="flex:1"><b id="customerGoogleStatus">Sign in to your customer account</b><p id="customerGoogleMessage">Use your Google account to securely access your orders and account across devices.</p><button class="primary" id="customerGoogleButton" type="button" onclick="customerGoogleLogin()">Continue with Google</button><button class="navbtn hide" id="customerGoogleSignOut" type="button" onclick="customerSignOut()">Sign out</button></div></div>
   <div class="account-reward"><div class="reward-main"><b>Your Unite Naga points</b><span class="reward-count">0</span></div><div class="reward-sub">Discover local products and support Naga sellers.</div></div>
   <div class="account-shortcuts"><button onclick="showOrders()"><span class="shortcut-icon">▣</span><b>My Orders</b></button><button onclick="openWishlist()"><span class="shortcut-icon">♡</span><b>Wishlist</b></button></div>
   <h2 class="account-section-title">Actions Required</h2>
@@ -861,7 +862,7 @@ function renderInventory(){
  const current=items.filter(x=>String(x.shop_id)===String(activeShopId));
  $('inventory').innerHTML=current.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No products in this shop yet. Add your first product after membership activation.</p>';
 }
-function bottomNavigate(target){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?(signedInUser.user_metadata?.full_name||signedInUser.email?.split('@')[0]||'User'):'User';window.scrollTo({top:0,behavior:'smooth'})}}
+function bottomNavigate(target){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');updateCustomerGoogleAccount();$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?(signedInUser.user_metadata?.full_name||signedInUser.email?.split('@')[0]||'User'):'User';window.scrollTo({top:0,behavior:'smooth'})}}
 function saveWishlist(){localStorage.setItem('unite_naga_wishlist',JSON.stringify(wishlist))}
 function isWishlisted(id){return wishlist.some(x=>String(x)===String(id))}
 function toggleWishlist(id){const p=items.find(x=>String(x.id)===String(id));if(!p)return;if(isWishlisted(id)){wishlist=wishlist.filter(x=>String(x)!==String(id));toast('Removed from wishlist')}else{wishlist.push(id);toast('Saved to your wishlist')}saveWishlist();renderProducts();if(activeProductId&&String(activeProductId)===String(id)&&$('productModal').classList.contains('show'))openProduct(id);if($('wishlistModal')?.classList.contains('show'))renderWishlist()}
@@ -965,9 +966,21 @@ async function adminSetSeller(userId,status){
 }
 
 
-async function customerGoogleLogin(){
- const {error}=await uniteNagaDb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});
- if(error)$('customerAuthMessage').textContent=error.message;
+async function startGoogleLogin(intent){
+ localStorage.setItem('unite_naga_oauth_intent',intent);
+ const message=intent==='business'?'Starting secure Business Account sign-in…':'Starting secure customer sign-in…';
+ if(intent==='business')$('sellerAuthMessage').textContent=message;else{$('customerAuthMessage').textContent=message;$('customerGoogleMessage').textContent=message}
+ const {error}=await uniteNagaDb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin,queryParams:{prompt:'select_account'}}});
+ if(error){localStorage.removeItem('unite_naga_oauth_intent');if(intent==='business')$('sellerAuthMessage').textContent='Google sign-in could not start: '+error.message;else{$('customerAuthMessage').textContent='Google sign-in could not start: '+error.message;$('customerGoogleMessage').textContent=error.message}}
+}
+async function customerGoogleLogin(){await startGoogleLogin('customer')}
+async function customerSignOut(){await uniteNagaDb.auth.signOut();signedInUser=null;updateCustomerGoogleAccount();$('accountUserName').textContent='User';toast('Signed out')}
+function updateCustomerGoogleAccount(){
+ const signed=!!signedInUser;
+ $('customerGoogleStatus').textContent=signed?'Signed in to Unite Naga':'Sign in to your customer account';
+ $('customerGoogleMessage').textContent=signed?(signedInUser.email||signedInUser.phone||'Your Google account is connected.'):'Use your Google account to securely access your orders and account across devices.';
+ $('customerGoogleButton').classList.toggle('hide',signed);
+ $('customerGoogleSignOut').classList.toggle('hide',!signed);
 }
 async function customerPhoneLogin(){
  const phone=$('customerPhone').value.trim(),password=$('customerPassword').value;
@@ -1050,10 +1063,7 @@ async function sellerVerifyOtp(){
  if(error){$('sellerAuthMessage').textContent=error.message;return}
  $('sellerOtpBox').classList.add('hide');signedInUser=data.user;await refreshSellerBackend();
 }
-async function sellerGoogleLogin(){
- const {error}=await uniteNagaDb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});
- if(error)$('sellerAuthMessage').textContent=error.message;
-}
+async function sellerGoogleLogin(){await startGoogleLogin('business')}
 async function submitSellerApplication(event){
  event.preventDefault();if(!signedInUser){toast('Sign in first');return}
  const display_name=$('sellerDisplayName').value.trim(),contact_phone=$('sellerContactPhone').value.trim()||null;
@@ -1068,9 +1078,21 @@ $('sellerPhoneSignUp').addEventListener('click',sellerPhoneSignUp);
 $('sellerVerifyOtp').addEventListener('click',sellerVerifyOtp);
 $('sellerApplicationForm').addEventListener('submit',submitSellerApplication);
 ['sellerSignOut','sellerSignOutFromApply','sellerSignOutPending'].forEach(id=>$(id).addEventListener('click',sellerSignOut));
-uniteNagaDb.auth.onAuthStateChange((_event,session)=>{signedInUser=session?.user||null;if(mode==='seller')setTimeout(refreshSellerBackend,0);else if(signedInUser)loadCustomerOrders()});
+uniteNagaDb.auth.onAuthStateChange((_event,session)=>{
+ signedInUser=session?.user||null;
+ setTimeout(async()=>{
+  const intent=localStorage.getItem('unite_naga_oauth_intent');
+  if(session?.user&&intent){
+   localStorage.removeItem('unite_naga_oauth_intent');
+   if(intent==='business'){setMode('seller');await refreshSellerBackend();toast('Google sign-in successful. Complete your Business Account application if required.')}
+   else{setMode('customer');updateCustomerGoogleAccount();$('accountUserName').textContent=session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'User';if($('checkoutModal').classList.contains('show')){$('customerCheckoutAuth').classList.add('hide');$('checkoutConfirm').classList.remove('hide');$('checkoutAccountStatus').textContent='Google sign-in successful. Your order can continue.'}await loadCustomerOrders();toast('Google sign-in successful')}
+  }else if(mode==='seller'){await refreshSellerBackend()}
+  else if(session?.user){updateCustomerGoogleAccount();await loadCustomerOrders()}
+  else{updateCustomerGoogleAccount()}
+ },0);
+});
 
-renderCats();applyTheme();renderProducts();renderInventory();renderShops();renderOrders();renderCart();uniteNagaDb.auth.getUser().then(({data})=>{signedInUser=data.user||null;if(signedInUser)loadCustomerOrders()});loadPublicCatalogue();
+renderCats();applyTheme();renderProducts();renderInventory();renderShops();renderOrders();renderCart();updateCustomerGoogleAccount();uniteNagaDb.auth.getUser().then(({data})=>{signedInUser=data.user||null;updateCustomerGoogleAccount();if(signedInUser)loadCustomerOrders()});loadPublicCatalogue();
 </script>
 </body>
 </html>
