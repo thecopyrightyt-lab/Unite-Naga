@@ -1037,7 +1037,7 @@ async function refreshSellerBackend(){
   if(account.status!=='approved'){show('sellerPendingBox',true);return}
   show('sellerApprovedBox',true);$('sellerSignedInAs').textContent=account.display_name;
   $('shopManagerSection').style.display='block';$('sellerInventorySection').style.display='none';
-  const {data:shopRows,error:shopError}=await uniteNagaDb.from('shops').select('id,name,category,is_active,created_at').order('created_at',{ascending:true});
+  const {data:shopRows,error:shopError}=await uniteNagaDb.from('shops').select('id,name,category,is_active,created_at').eq('owner_id',signedInUser.id).order('created_at',{ascending:true});
   if(shopError)throw shopError;
   shops=shopRows||[];
   if(shops.length){
