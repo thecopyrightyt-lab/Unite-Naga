@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff8ef">
+<meta name="theme-color" content="#123a72">
 <title>Unite Naga — Everything, Nearby</title>
 <style>
 :root{--ink:#24211e;--muted:#81796f;--orange:#f26b38;--orange2:#ff925d;--cream:#fff8ef;--paper:#fff;--line:#f0e6da;--green:#287a55;--shadow:0 12px 34px rgba(75,47,24,.08)}
@@ -559,6 +559,31 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 
+
+<style>
+/* Mobile header clarity: keep brand and delivery selector visible together */
+@media(max-width:700px){
+ .topbar{background:linear-gradient(112deg,#102f5c,#174b87 68%,#1d527b)!important}
+ .nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;padding:10px 12px!important;align-items:center}
+ .brand{grid-column:span 2;min-width:0;font-size:18px!important}
+ .location.location-cta{grid-column:span 2;display:flex!important;min-width:0;max-width:none;width:100%;padding:8px 9px!important;gap:7px}
+ .location-cta .location-pin{width:27px;height:27px;flex-basis:27px;font-size:18px}
+ .location-copy small{font-size:8px;letter-spacing:.8px}
+ .location-copy b{font-size:11px!important}
+ .location-chevron{font-size:16px}
+ .search{grid-column:1/-1;grid-row:auto;width:100%;min-width:0}
+ .search input{height:43px;width:100%;font-size:14px}
+ .navbtn{min-width:0;width:100%;padding:9px 5px!important;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .navbtn.cart{font-size:11px}
+}
+@media(max-width:360px){
+ .brand{font-size:16px!important}
+ .location.location-cta{padding:7px 6px!important;gap:5px}
+ .location-cta .location-pin{width:24px;height:24px;flex-basis:24px}
+ .location-copy b{font-size:10px!important}
+ .navbtn{font-size:9px;padding:8px 3px!important}
+}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="nav">
