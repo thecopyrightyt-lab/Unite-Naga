@@ -178,6 +178,26 @@ body{background:#f4f6fa;color:var(--ink);font-family:'DM Sans',Inter,ui-sans-ser
 .hub-empty{grid-column:1/-1;padding:24px 8px;color:#758198;font-size:12px;text-align:center;background:#f7f8fb;border-radius:12px}
 @media(min-width:701px){.category-hub{grid-template-columns:170px minmax(0,1fr);margin:0;border-radius:18px;overflow:hidden;box-shadow:0 5px 20px #14213d0b}.category-rail button{min-height:108px;font-size:12px}.category-hub-content{padding:25px 24px 100px}.hub-grid{gap:22px 16px}.hub-item .hub-name{font-size:14px}.hub-section-title{font-size:21px}}
 @media(max-width:700px){.category-hub{grid-template-columns:112px minmax(0,1fr);margin:-12px -13px 0;min-height:calc(100dvh - 145px)}.category-rail{position:sticky;top:0;height:calc(100dvh - 145px);min-height:480px}.category-hub-content{padding:22px 12px 100px}.hub-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 9px}.hub-item .hub-art{border-radius:17px}.hub-section{margin:20px 0 30px}.hub-section-title{font-size:16px}}
+</style><style>
+.account-page{padding:18px 0 110px;max-width:760px;margin:0 auto;color:#252b35}
+.account-top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 24px;gap:12px}
+.account-greeting{font-size:27px;font-weight:850;letter-spacing:-.6px}.account-top p{margin:5px 0 0;color:#778195;font-size:13px}
+.account-help{border:1px solid #dce2eb;background:#fff;border-radius:14px;padding:12px 17px;font-weight:750;color:#25344a}
+.account-reward{border:1px solid #e0e7f0;border-radius:18px;overflow:hidden;margin-bottom:20px;background:#fff}
+.reward-main{display:flex;justify-content:space-between;align-items:center;padding:17px 19px;background:linear-gradient(110deg,#edf6ff,#f4f2ff);font-size:16px}
+.reward-count{border:1px solid #d8b85c;background:#fff;border-radius:22px;padding:5px 15px;font-weight:850}
+.reward-sub{padding:13px 19px;color:#69758a;font-size:13px}
+.account-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 34px}
+.account-shortcuts button{height:82px;border:1px solid #dce2eb;border-radius:17px;background:#fff;display:flex;align-items:center;justify-content:center;gap:13px;font-size:16px;color:#26344b}
+.shortcut-icon{font-size:27px;color:#2465c6}.account-section-title{font-size:21px;margin:27px 0 15px;letter-spacing:-.4px}
+.account-action{display:flex;gap:15px;padding:19px;border:1px solid #e3e7ed;border-radius:19px;background:#fff;align-items:flex-start}
+.action-pin{flex:0 0 48px;height:48px;border-radius:50%;background:#f0f2f5;display:grid;place-items:center;font-size:27px;color:#3d4859}
+.account-action p{margin:3px 0 14px;line-height:1.5;color:#485365}.account-action button{border:0;background:transparent;padding:0;color:#2164bf;font-weight:800;font-size:14px}
+.account-links{background:#fff;border:1px solid #e6eaf0;border-radius:18px;overflow:hidden}
+.account-links button{width:100%;display:flex;align-items:center;gap:15px;padding:17px 18px;background:#fff;border-bottom:1px solid #edf0f4;text-align:left;color:#25344a}
+.account-links button:last-child{border-bottom:0}.account-links button>span{font-size:23px;color:#2766bd;width:30px;text-align:center}
+.account-links button div{display:grid;gap:4px;flex:1}.account-links small{color:#7c8798;font-size:12px}.account-links i{font-style:normal;font-size:23px;color:#8792a2}
+@media(max-width:700px){.account-page{padding:12px 0 100px}.account-greeting{font-size:25px}.account-section-title{font-size:20px}.account-shortcuts button{height:78px}.account-action{padding:16px}.account-top{margin-top:10px}}
 </style></head>
 <body>
 <header class="topbar"><div class="nav">
@@ -195,7 +215,16 @@ body{background:#f4f6fa;color:var(--ink);font-family:'DM Sans',Inter,ui-sans-ser
     <div class="section-head"><div><h2 id="catalogueTitle">Discover Naga Special</h2><p>Traditional wear, handwoven textiles and local craftsmanship.</p></div><div class="filters" id="filters"><button class="chip active" data-filter="all">All</button><button class="chip" data-filter="popular">Popular</button><button class="chip" data-filter="new">New</button></div></div>
     <div class="products" id="products"></div>
   </section>
-  <section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
+  <section class="account-page hide" id="accountPanel">
+  <div class="account-top"><div><div class="account-greeting">Hey, <span id="accountUserName">User</span></div><p>Welcome to your Unite Naga account</p></div><button class="account-help" onclick="openSettings()">♧ &nbsp;Help</button></div>
+  <div class="account-reward"><div class="reward-main"><b>Your Unite Naga points</b><span class="reward-count">0</span></div><div class="reward-sub">Discover local products and support Naga sellers.</div></div>
+  <div class="account-shortcuts"><button onclick="showOrders()"><span class="shortcut-icon">▣</span><b>My Orders</b></button><button onclick="openWishlist()"><span class="shortcut-icon">♡</span><b>Wishlist</b></button></div>
+  <h2 class="account-section-title">Actions Required</h2>
+  <article class="account-action"><div class="action-pin">⌖</div><div><p>Keep your delivery details updated to help sellers fulfil your orders smoothly.</p><button onclick="editDeliveryDetails()">Update Address&nbsp; ›</button></div></article>
+  <h2 class="account-section-title">Your Account</h2>
+  <div class="account-links"><button onclick="showOrders()"><span>▤</span><div><b>Order history</b><small>Track and review your purchases</small></div><i>›</i></button><button onclick="openSettings()"><span>⚙</span><div><b>Account settings</b><small>Sign-in and account preferences</small></div><i>›</i></button><button onclick="setMode('seller')"><span>⌂</span><div><b>Become a seller</b><small>Register and manage your shop</small></div><i>›</i></button></div>
+</section>
+<section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
 <section class="seller-panel" id="sellerPanel">
     <div class="panel-head"><div><h2>Seller studio</h2><p class="meta">Register shops and manage your seller account.</p></div><span class="eyebrow" style="color:var(--green)">● DATABASE CONNECTED · SELLER ONBOARDING</span></div>
     <section class="seller-auth-box" id="sellerAuthBox">
@@ -427,7 +456,9 @@ function renderProducts(){
 function renderInventory(){
  $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
 }
-function bottomNavigate(target){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');openSettings()}}
+function bottomNavigate(target){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?(signedInUser.user_metadata?.full_name||signedInUser.email?.split('@')[0]||'User'):'User';window.scrollTo({top:0,behavior:'smooth'})}}
+function openWishlist(){toast('Your wishlist is ready for saved products in a future update')}
+function editDeliveryDetails(){toast('Delivery address can be added during checkout. Live location is requested only when you place an order.')}
 function setMode(m){mode=m;if(m==='seller'&&typeof refreshSellerBackend==='function')refreshSellerBackend();if(m==='customer'&&typeof loadPublicCatalogue==='function')loadPublicCatalogue();$('customerBtn').classList.toggle('active',m==='customer');$('sellerBtn').classList.toggle('active',m==='seller');$('sellerPanel').classList.toggle('show',m==='seller');$('catalogue').classList.toggle('hide',m==='seller');$('categories').classList.toggle('hide',m==='seller'||page!==1);$('discoverCategories').classList.toggle('hide',m==='seller'||page!==1);document.querySelector('.hero').classList.toggle('hide',m==='seller');if(m==='seller'){renderInventory();renderShops()}document.querySelector('.page-tabs').classList.toggle('hide',m==='seller');$('ordersPanel').classList.toggle('hide',m!=='customer')}
 function addCart(id){let p=items.find(x=>String(x.id)===String(id));if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
