@@ -1004,13 +1004,15 @@ function updateCustomerGoogleAccount(){
  $('customerPhoneAccount').classList.toggle('hide',signed);
 }
 async function refreshCustomerAccountPanel(){
+ // Capture the auth-event revision before reading the persisted session.
+ // If an auth event arrives while getSession() is pending, that newer event wins.
+ const revisionAtStart=authStateRevision;
  try{
-  // Match the proven Naga Gaming Top-up flow: restore the persisted Supabase session,
-  // then render its user. getSession() avoids a second network user lookup here.
   const {data,error}=await uniteNagaDb.auth.getSession();
   if(error)throw error;
-  const sessionUser=data.session?.user||null;
-  if(!authStateRevision||authStateRevision===0)signedInUser=sessionUser;
+  if(authStateRevision===revisionAtStart){
+   signedInUser=data.session?.user||null;
+  }
   updateCustomerGoogleAccount();
   $('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';
   if(signedInUser)await loadCustomerOrders();
