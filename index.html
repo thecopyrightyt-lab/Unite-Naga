@@ -28,7 +28,7 @@ body{background:#f4f7ff;color:#14213d;padding-bottom:86px}.topbar{background:lin
 .home-subcats{display:flex;gap:9px;overflow:auto;padding:4px 0 12px}.home-subcats button{white-space:nowrap;background:#fff;border:1px solid #dce7f7;border-radius:13px;padding:10px 13px;color:#19457f;font-weight:800}.bottom-nav button.ai .nav-ico{color:#0c76df}
 @media(max-width:700px){.nav>.navbtn{display:none}.angh-fab{display:none!important}.nav{padding:12px 14px}.brand{font-size:20px}.location{order:2;flex:1}.search{order:3}.wrap{padding:12px 13px 32px}.page-tabs{display:none}.hero{min-height:218px;padding:22px 19px;border-radius:20px}.hero h1{font-size:32px;max-width:290px}.hero p{max-width:245px;font-size:13px}.hero-art{font-size:75px;right:0;bottom:12px;opacity:.9}.offer-strip{grid-template-columns:1fr 1fr;gap:9px}.offer-card{min-height:150px;padding:14px}.offer-card h3{font-size:20px}.offer-card .offer-art{font-size:45px;right:4px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:145px}.section-head{margin:20px 0 12px}.bottom-nav{height:72px}.bottom-nav button{font-size:10px}}
 @media(max-width:370px){.offer-card h3{font-size:18px}.offer-card p{font-size:11px}.offer-card .offer-art{font-size:38px}}
-</style><style>
+.membership-gate{margin:16px 0;padding:17px 18px;border:1px solid #e5b96b;background:linear-gradient(135deg,#fff9e9,#fffdf7);border-radius:16px;color:#644a1d}.membership-gate b{display:block;font-size:15px}.membership-gate p{margin:7px 0;color:#725b32;font-size:13px;line-height:1.5}.membership-gate span{font-size:11px;color:#8a7652}.membership-state{display:block;margin-top:4px;font-size:11px;font-weight:800}</style><style>
 .page-tabs{display:flex;gap:8px;overflow:auto;padding:13px 0 4px;position:sticky;top:76px;background:var(--cream);z-index:5}
 .page-tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 15px;font-weight:800;color:var(--muted)}
 .page-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -590,7 +590,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 <div class="brand"><span class="brandmark">N</span>Unite Naga</div>
 <button class="location location-cta" type="button" onclick="openSettings()" aria-label="Choose your delivery location"><span class="location-pin" aria-hidden="true">⌖</span><span class="location-copy"><small>DELIVER TO</small><b id="headerLocationLabel">Choose your location</b></span><span class="location-chevron" aria-hidden="true">⌄</span></button>
 <div class="search"><span>⌕</span><input id="search" placeholder="Search Naga dresses, shawls, ornaments..." /></div>
-<button class="navbtn" id="customerBtn" onclick="setMode('customer')">Customer</button><button class="navbtn" id="sellerBtn" onclick="setMode('seller')">Seller</button><button class="navbtn" onclick="showOrders()">My orders</button><button class="navbtn" onclick="openAngh()">✦ A.N.G.H. AI</button><button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
+<button class="navbtn" id="customerBtn" onclick="setMode('customer')">Customer</button><button class="navbtn" id="sellerBtn" onclick="setMode('seller')">Business Account</button><button class="navbtn" onclick="showOrders()">My orders</button><button class="navbtn" onclick="openAngh()">✦ A.N.G.H. AI</button><button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
 </div></header>
 <main class="wrap">
 
@@ -612,10 +612,10 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 </section>
 <section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
 <section class="seller-panel" id="sellerPanel">
-    <div class="panel-head"><div><h2>Seller studio</h2><p class="meta">Register shops and manage your seller account.</p></div><span class="eyebrow" style="color:var(--green)">● DATABASE CONNECTED · SELLER ONBOARDING</span></div>
+    <div class="panel-head"><div><h2>Business Account</h2><p class="meta">Manage your business profile, shop memberships and product listings.</p></div><span class="eyebrow" style="color:var(--green)">● DATABASE CONNECTED · SELLER ONBOARDING</span></div>
     <section class="seller-auth-box" id="sellerAuthBox">
       <div id="sellerSignedOut">
-        <h3>Seller account sign in</h3>
+        <h3>Business Account sign in</h3>
         <p class="note">Sign in with Google or your phone number and app password. Phone sign-up requires SMS delivery to be configured.</p>
         <button class="primary" type="button" id="googleSellerLogin">Continue with Google</button>
         <form id="sellerPhoneForm" style="margin-top:14px">
@@ -631,10 +631,10 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
         <p class="note" id="sellerAuthMessage" role="status"></p>
       </div>
       <div id="sellerApplicationBox" class="hide">
-        <h3>Apply for a seller account</h3>
-        <p class="note">Your seller application will be reviewed. You can create shops after approval.</p>
+        <h3>Register your business</h3>
+        <p class="note">Submit your business details for review. Once approved, register each shop and activate its monthly membership before listing products.</p>
         <form id="sellerApplicationForm">
-          <div class="field"><label>Seller / business name</label><input id="sellerDisplayName" required maxlength="100" placeholder="Your name or business"></div>
+          <div class="field"><label>Business name</label><input id="sellerDisplayName" required maxlength="100" placeholder="Your name or business"></div>
           <div class="field"><label>Contact phone (optional)</label><input id="sellerContactPhone" type="tel" placeholder="+91XXXXXXXXXX"></div>
           <button class="primary" type="submit">Submit seller application</button>
         </form>
@@ -646,18 +646,18 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
         <button class="navbtn" type="button" id="sellerSignOutPending">Sign out</button>
       </div>
       <div id="sellerApprovedBox" class="hide">
-        <p class="note">Signed in as <b id="sellerSignedInAs"></b> · <span style="color:#287a55">Seller approved</span></p>
+        <p class="note">Signed in as <b id="sellerSignedInAs"></b> · <span style="color:#287a55">Business verified</span></p>
         <button class="navbtn" type="button" id="sellerSignOut">Sign out</button>
       </div>
     </section>
     <section class="shop-manager" id="shopManagerSection" style="display:none">
-<div class="shop-manager-head"><div><span class="eyebrow" style="color:var(--green)">YOUR BUSINESS HUB</span><h3>My shops</h3><p class="meta">One seller account, multiple independent shops and memberships.</p></div><div class="shop-count" id="shopCount">0 shops</div></div>
+<div class="shop-manager-head"><div><span class="eyebrow" style="color:var(--green)">YOUR BUSINESS HUB</span><h3>My shops</h3><p class="meta">One Business Account can manage multiple shops, each with its own membership.</p></div><div class="shop-count" id="shopCount">0 shops</div></div>
 <div class="membership-rates"><div><small>First shop</small><b>₹199<span>/month</span></b></div><div><small>Second shop</small><b>₹119<span>/month</span></b></div><div><small>Combined · 2 shops</small><b>₹318<span>/month</span></b></div></div>
 <form id="shopForm" class="shop-create"><div class="field"><label>New shop name</label><input id="newShopName" required maxlength="60" placeholder="e.g. Dimapur Fresh Market"></div><div class="field"><label>Shop category</label><select id="newShopCategory"><option>Food & Restaurants</option><option>Fashion & Clothing</option><option>Fresh & Vegetables</option><option>Groceries</option><option>Electronics</option><option>Other</option></select></div><button class="primary" type="submit">＋ Register another shop</button></form>
-<div class="shop-list" id="shopList"></div><p class="note">Memberships are billed separately per shop. An expired shop is paused independently; other shops remain unaffected. Payment activation will be connected to the backend before launch.</p></section>
+<div class="shop-list" id="shopList"></div><div class="membership-gate" id="membershipGate" role="status"><b>Membership required to start selling</b><p id="membershipGateText">Select a shop to view its membership status. Product listing unlocks only after the shop membership is active.</p><span>Secure membership checkout is not connected yet. No payment will be collected from this screen.</span></div><p class="note">Each shop has a separate monthly membership. An expired membership pauses that shop only.</p></section>
 <div class="seller-grid" id="sellerInventorySection" style="display:none">
       <div class="formbox">
-        <h3 id="formTitle">Add a new item</h3>
+        <h3 id="formTitle">Add a product</h3>
         <form id="itemForm">
           <input type="hidden" id="editId">
           <div class="field"><label>Item name</label><input id="itemName" required placeholder="e.g. Smoked pork rice bowl"></div>
@@ -666,25 +666,25 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
             <div class="field"><label>Price (₹)</label><input id="itemPrice" type="number" min="1" required placeholder="199"></div>
           </div>
           <div class="formrow">
-            <div class="field"><label>Emoji / photo symbol</label><input id="itemEmoji" maxlength="8" placeholder="🍜" value="🛍️"></div>
-            <div class="field"><label>Shop name</label><input id="itemShop" placeholder="Your shop"></div>
+            <div class="field"><label>Product icon (fallback)</label><input id="itemEmoji" maxlength="8" placeholder="🍜" value="🛍️"></div>
+            <div class="field"><label>Selected shop</label><input id="itemShop" placeholder="Your shop"></div>
           </div>
-          <div class="field"><label>Product photo URL (optional)</label><input id="itemImage" type="url" placeholder="https://..."></div><div class="field"><label>Short description</label><input id="itemDesc" placeholder="A little detail about this item"></div>
+          <div class="field"><label>Product photo URL</label><input id="itemImage" type="url" placeholder="https://..."></div><div class="field"><label>Short description</label><input id="itemDesc" placeholder="A little detail about this item"></div>
           <div class="formrow">
             <div class="field"><label>Availability</label><select id="itemAvailable"><option value="yes">Available</option><option value="no">Out of stock</option></select></div>
             <div class="field"><label>Visibility</label><select id="itemVisible"><option value="yes">Visible in store</option><option value="no">Hidden</option></select></div>
           </div>
-          <button class="primary" type="submit" id="saveBtn">＋ Add item</button>
+          <button class="primary" type="submit" id="saveBtn">＋ Publish product</button>
           <button type="button" class="navbtn hide" id="cancelEdit" onclick="resetForm()">Cancel edit</button>
-          <p class="note">This frontend demo saves changes in this browser only. A real multi-seller store needs authentication and a shared database.</p>
+          <p class="note">Your product listings are saved to your Unite Naga business inventory. Use clear product names, accurate prices and genuine product photos. Only an active shop membership can publish or manage listings.</p>
         </form>
       </div>
-      <div class="formbox"><h3>Your inventory</h3><div id="inventory"></div></div>
+      <div class="formbox"><h3>Product inventory</h3><div id="inventory"></div></div>
     </div>
   </section>
   <section class="orders-card hide" id="adminPanel">
     <div class="panel-head"><div><h2>Unite Naga · Admin</h2><p class="meta">Seller approvals and marketplace oversight.</p></div><span class="eyebrow" style="color:var(--green)">ADMIN ACCESS</span></div>
-    <div class="section-head"><div><h3>Seller applications</h3><p>Review new seller registrations.</p></div></div><div id="adminSellerList"><p class="note">Loading applications…</p></div>
+    <div class="section-head"><div><h3>Business applications</h3><p>Review new Business Account registrations.</p></div></div><div id="adminSellerList"><p class="note">Loading applications…</p></div>
     <div class="section-head"><div><h3>Recent orders</h3><p>Read-only order and payment overview.</p></div></div><div id="adminOrdersList"><p class="note">Loading orders…</p></div>
   </section>
 </main>
@@ -738,18 +738,25 @@ const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('unite_naga_items',JSON.stringify(items))}
 function saveShops(){localStorage.setItem('unite_naga_shops',JSON.stringify(shops))}
 function membershipCost(index){return index===0?199:index===1?119:null}
+function hasActiveMembership(shopId){const shop=shops.find(x=>String(x.id)===String(shopId));return !!shop&&shop.status==='active'&&!!shop.membership&&!!shop.membership.current_period_end&&new Date(shop.membership.current_period_end)>new Date()}
+function updateMembershipGate(){
+ const selected=shops.find(x=>String(x.id)===String(activeShopId));
+ const active=hasActiveMembership(activeShopId);
+ const gate=$('membershipGate'),inventory=$('sellerInventorySection');
+ if(gate){gate.classList.toggle('hide',active);$('membershipGateText').textContent=!selected?'Register a shop to begin. Each shop needs its own active monthly membership.':selected.status==='paused'?'The membership for '+selected.name+' has expired. Renew it to resume selling.':'Activate the '+(membershipCost(shops.findIndex(x=>x.id===selected.id))===null?'monthly':'₹'+membershipCost(shops.findIndex(x=>x.id===selected.id))+'/month')+' membership for '+selected.name+' before adding products.'}
+ if(inventory)inventory.style.display=active?'grid':'none';
+}
 function renderShops(){
  const list=$('shopList');if(!list)return;
  $('shopCount').textContent=shops.length+' '+(shops.length===1?'shop':'shops');
  list.innerHTML=shops.map((shop,index)=>{
-  const price=membershipCost(index);
-  const priceText=price===null?'To confirm':'₹'+price;
-  const priceSub=price===null?'monthly pricing':'/ month';
-  const state=shop.status==='active'?'● Membership active':shop.status==='paused'?'⏸ Membership expired · shop paused':'○ Awaiting membership payment';
+  const price=membershipCost(index),priceText=price===null?'Pricing to be confirmed':'₹'+price,priceSub=price===null?'monthly':'/ month';
+  const state=shop.status==='active'?'● Active · selling enabled':shop.status==='paused'?'⏸ Expired · selling paused':'🔒 Membership required';
   return '<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':index===1?'Second shop':'Additional shop')+'</small><span class="membership-state">'+state+'</span></div><div class="shop-price"><b>'+priceText+'</b><small>'+priceSub+'</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>';
- }).join('')||'<p class="note">No shops registered yet. Submit a seller application to get started.</p>';
+ }).join('')||'<p class="note">No shops registered yet. Register your first shop to continue.</p>';
+ updateMembershipGate();
 }
-function selectShop(id){activeShopId=id;renderShops();const shop=shops.find(x=>x.id===id);if(shop)$('itemShop').value=shop.name;toast('Selected '+shop.name)}
+function selectShop(id){activeShopId=id;renderShops();const shop=shops.find(x=>x.id===id);if(shop)$('itemShop').value=shop.name;renderInventory();toast(hasActiveMembership(id)?'Selected '+shop.name:'Membership required before selling')}
 async function registerShop(event){
  event.preventDefault();
  if(!signedInUser||sellerRecord?.status!=='approved'){toast('Sign in with an approved seller account first');return}
@@ -851,7 +858,8 @@ function renderProducts(){
  $('products').innerHTML=shown.length?shown.map(x=>`<article class="product"><button class="product-open" onclick="openProduct('${x.id}')" aria-label="View ${escapeHtml(x.name)} details"><div class="photo"><span class="tag">${x.tag==='new'?'JUST ADDED':'LOCAL FAVOURITE'}</span>${x.image?`<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.name)}" style="width:100%;height:100%;object-fit:cover" loading="lazy" decoding="async" onerror="this.remove();this.parentElement.insertAdjacentText('beforeend','🛍️')">`:escapeHtml(x.emoji||'🛍️')}</div><div class="product-info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.shop||'Local seller')} · ${escapeHtml(x.category)}</div><div class="meta">${escapeHtml(x.desc||'')}</div><div class="price-row"><span class="price">₹${Number(x.price).toLocaleString('en-IN')}</span><span class="view-detail-label">VIEW DETAILS ↗</span></div></div></button><div class="product-action"><button class="add" onclick="addCart('${x.id}')">ADD TO CART +</button><button class="smallbtn '+(isWishlisted(x.id)?'good':'')+'" aria-label="Save to wishlist" onclick="toggleWishlist('${x.id}')">'+(isWishlisted(x.id)?'♥ SAVED':'♡ SAVE')+'</button></div></article>`).join('') :page===1?'<div class="empty">Our Naga Special collection is being curated. Local sellers will bring traditional dresses, handwoven shawls and ornaments here.</div>':'<div class="empty">No items found here yet. Try another category or search.</div>';
 }
 function renderInventory(){
- $('inventory').innerHTML=items.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No items yet. Add your first product.</p>';
+ const current=items.filter(x=>String(x.shop_id)===String(activeShopId));
+ $('inventory').innerHTML=current.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No products in this shop yet. Add your first product after membership activation.</p>';
 }
 function bottomNavigate(target){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?(signedInUser.user_metadata?.full_name||signedInUser.email?.split('@')[0]||'User'):'User';window.scrollTo({top:0,behavior:'smooth'})}}
 function saveWishlist(){localStorage.setItem('unite_naga_wishlist',JSON.stringify(wishlist))}
@@ -885,6 +893,7 @@ function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').v
 $('itemForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!signedInUser||sellerRecord?.status!=='approved'||!activeShopId){toast('Choose a registered shop first');return}
+ if(!hasActiveMembership(activeShopId)){toast('Activate this shop membership before listing products');updateMembershipGate();return}
  const id=$('editId').value;
  const payload={shop_id:activeShopId,name:$('itemName').value.trim(),category:$('itemCategory').value,price_inr:Math.round(Number($('itemPrice').value)),description:$('itemDesc').value.trim()||null,image_url:$('itemImage')?.value.trim()||null,is_available:$('itemAvailable').value==='yes',is_visible:$('itemVisible').value==='yes'};
  const query=id?uniteNagaDb.from('products').update(payload).eq('id',id):uniteNagaDb.from('products').insert(payload);
@@ -892,10 +901,10 @@ $('itemForm').addEventListener('submit',async e=>{
  if(error){toast(error.message||'Could not save product');return}
  toast(id?'Product updated':'Product added');resetForm();await loadSellerProducts();
 });
-function editItem(id){let x=items.find(p=>String(p.id)===String(id));$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
-async function toggleVisible(id){const x=items.find(p=>String(p.id)===String(id));if(!x)return;const {error}=await uniteNagaDb.from('products').update({is_visible:!x.visible}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
-async function toggleStock(id){const x=items.find(p=>String(p.id)===String(id));if(!x)return;const {error}=await uniteNagaDb.from('products').update({is_available:!x.available}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
-async function removeItem(id){if(!confirm('Remove this item from your inventory?'))return;const {error}=await uniteNagaDb.from('products').delete().eq('id',id);if(error){toast(error.message);return}await loadSellerProducts();toast('Item removed')}
+function editItem(id){let x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return}$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
+async function toggleVisible(id){const x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return;}const {error}=await uniteNagaDb.from('products').update({is_visible:!x.visible}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
+async function toggleStock(id){const x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return;}const {error}=await uniteNagaDb.from('products').update({is_available:!x.available}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
+async function removeItem(id){const x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return}if(!confirm('Remove this item from your inventory?'))return;const {error}=await uniteNagaDb.from('products').delete().eq('id',id);if(error){toast(error.message);return}await loadSellerProducts();toast('Item removed')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('shopForm').addEventListener('submit',registerShop);
 $('search').addEventListener('input',renderProducts);
@@ -1005,7 +1014,7 @@ async function refreshSellerBackend(){
   if(!account){show('sellerApplicationBox',true);return}
   if(account.status!=='approved'){show('sellerPendingBox',true);return}
   show('sellerApprovedBox',true);$('sellerSignedInAs').textContent=account.display_name;
-  $('shopManagerSection').style.display='block';$('sellerInventorySection').style.display='grid';
+  $('shopManagerSection').style.display='block';$('sellerInventorySection').style.display='none';
   const {data:shopRows,error:shopError}=await uniteNagaDb.from('shops').select('id,name,category,is_active,created_at').order('created_at',{ascending:true});
   if(shopError)throw shopError;
   shops=shopRows||[];
@@ -1015,7 +1024,7 @@ async function refreshSellerBackend(){
     if(membershipError)throw membershipError;
     shops=shops.map(shop=>{const m=(memberships||[]).find(x=>x.shop_id===shop.id&&x.status==='active'&&x.current_period_end&&new Date(x.current_period_end)>new Date());return {...shop,status:m?'active':shop.is_active?'paused':'pending',membership:m||null}});
   }
-  activeShopId=shops[0]?.id||null;renderShops();await loadSellerProducts();
+  activeShopId=shops.find(x=>x.status==='active')?.id||shops[0]?.id||null;renderShops();await loadSellerProducts();
  }catch(error){$('sellerAuthMessage').textContent=error.message||'Could not connect to the seller database.';show('sellerSignedOut',true);show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false)}
 }
 async function sellerPhoneSignIn(){
