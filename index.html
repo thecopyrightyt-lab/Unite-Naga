@@ -198,6 +198,98 @@ body{background:#f4f6fa;color:var(--ink);font-family:'DM Sans',Inter,ui-sans-ser
 .account-links button:last-child{border-bottom:0}.account-links button>span{font-size:23px;color:#2766bd;width:30px;text-align:center}
 .account-links button div{display:grid;gap:4px;flex:1}.account-links small{color:#7c8798;font-size:12px}.account-links i{font-style:normal;font-size:23px;color:#8792a2}
 @media(max-width:700px){.account-page{padding:12px 0 100px}.account-greeting{font-size:25px}.account-section-title{font-size:20px}.account-shortcuts button{height:78px}.account-action{padding:16px}.account-top{margin-top:10px}}
+</style><style>
+/* UNITE NAGA — cohesive premium visual system */
+:root{
+ --un-ink:#17243b;--un-navy:#123a72;--un-blue:#1d5da8;--un-gold:#e5ad42;
+ --un-gold-soft:#fff3d7;--un-muted:#748096;--un-line:#e7eaf0;--un-bg:#f6f7fa;
+ --un-card:#fff;--un-radius:20px;--un-shadow:0 8px 28px rgba(20,42,76,.075);
+ --ink:var(--un-ink);--muted:var(--un-muted);--cream:var(--un-bg);--line:var(--un-line);
+}
+html{scroll-behavior:smooth}
+body{background:var(--un-bg);color:var(--un-ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.12px}
+button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e5ad4266;outline-offset:2px}
+.topbar{background:linear-gradient(112deg,#102f5c,#174b87 65%,#1c5d9e);box-shadow:0 5px 22px #102f5c20}
+.nav{max-width:1240px;padding-top:13px;padding-bottom:13px}
+.brand{font-size:21px;letter-spacing:-.7px}.brandmark{width:39px;height:39px;border-radius:14px;background:linear-gradient(145deg,#ffe49a,#e5ad42);color:#173b6c;box-shadow:0 5px 13px #071d3c35}
+.location{color:#d9e6f7!important}.location b{color:#fff}
+.search input{height:47px;border:1px solid #d7e1ef;border-radius:14px;box-shadow:0 2px 8px #071d3c0b}
+.search input:focus{border-color:#e5ad42;box-shadow:0 0 0 3px #e5ad422b}
+.navbtn{border:1px solid #ffffff35;background:#ffffff12;color:#f7faff;border-radius:12px}
+.navbtn:hover{background:#ffffff24}.navbtn.active{background:#fff;color:#173d70;border-color:#fff}
+.navbtn.cart{background:linear-gradient(135deg,#f4c45e,#e5a52e);border:0;color:#17345d;box-shadow:0 5px 14px #071d3c25}
+.wrap{max-width:1240px;padding-top:22px}
+.page-tabs{gap:9px}.page-tab{border-radius:13px;border:1px solid #e2e8f1;background:#fff;color:#385477;box-shadow:0 2px 8px #17243b08}
+.page-tab.active{background:#174b87;border-color:#174b87;color:#fff;box-shadow:0 5px 14px #174b8730}
+.hero{border-radius:25px;background:linear-gradient(116deg,#102e59 0%,#174c86 55%,#2878a9 100%);box-shadow:0 15px 35px #102f5c24}
+.hero:before{opacity:.75}.hero h1{font-family:Manrope,Inter,sans-serif;font-weight:850;letter-spacing:-1.8px}
+.hero .primary{background:linear-gradient(135deg,#ffe39a,#e9b64d);color:#173b6c;box-shadow:0 5px 15px #071d3c20}
+.hero .primary:hover{transform:translateY(-2px);box-shadow:0 8px 18px #071d3c2b}
+.offer-strip{gap:13px}.offer-card{border:1px solid #ffffff24;box-shadow:var(--un-shadow);border-radius:19px}
+.offer-card.alt{background:linear-gradient(125deg,#6c382e,#a85a3c 72%,#cf8b4c)}
+.section-head{align-items:center}.section-head h2,.account-section-title,.panel-head h2{font-family:Manrope,Inter,sans-serif;font-weight:850;letter-spacing:-.55px}
+.section-head p{color:#7a8597}
+.home-subcats button{border:1px solid #e1e7f0;background:#fff;border-radius:999px;padding:10px 15px;color:#294d79;font-weight:750;box-shadow:0 3px 10px #14213d08}
+.home-subcats button:hover{background:#fff7e7;border-color:#e9c77e}
+.heritage-tile{border-radius:18px;border-color:#e5e9f0;box-shadow:0 5px 17px #14213d0b}
+.heritage-tile.textile{background:linear-gradient(135deg,#e9f1fb,#f8faff)}
+.heritage-tile.attire{background:linear-gradient(135deg,#fff0e6,#fffaf5)}
+.heritage-tile.craft{background:linear-gradient(135deg,#f5f0df,#fffaf0)}
+.categories{gap:11px}.cat{border:1px solid #e8ebf1;border-radius:17px;background:#fff;box-shadow:0 3px 12px #17243b08}
+.cat:hover,.cat.selected{border-color:#d7b15e;background:#fffaf0;box-shadow:0 8px 20px #17243b12}
+.category-hub{border:1px solid #e5e9f0;border-radius:20px;background:#fff;overflow:hidden;box-shadow:var(--un-shadow)}
+.category-rail{background:#f2f5f9;border-right:1px solid #e4e9f1}
+.category-rail button{border-bottom:1px solid #e1e6ee;color:#62718a}
+.category-rail button.active{background:#fff;color:#174b87;border-left-color:#e5ad42}
+.category-hub-content{background:#fff}
+.category-hub-content h2,.category-hub-content h3{font-family:Manrope,Inter,sans-serif}
+.product{border:1px solid #e7eaf0;border-radius:18px;background:#fff;box-shadow:0 4px 16px #17243b09}
+.product:hover{transform:translateY(-3px);box-shadow:0 12px 26px #17243b14;border-color:#d9e0ea}
+.photo{background:linear-gradient(145deg,#edf2f8,#e2eaf4);color:#244d7c}
+.photo .tag{border-radius:8px;background:#fff3d7;color:#77551b;border:1px solid #efd99f}
+.product-info h3{font-family:Manrope,Inter,sans-serif;font-weight:800;letter-spacing:-.25px}
+.price{color:#173f77}.add{background:#fff5dd;border:1px solid #f0d99f;color:#77551b;border-radius:10px}
+.add:hover{background:#e9b64d;border-color:#e9b64d;color:#18385f}
+.filters .chip{border-color:#e1e6ee;background:#fff;color:#68768b;border-radius:999px}
+.filters .chip.active{background:#eaf2fb;border-color:#c9d9ec;color:#174b87}
+.seller-panel,.seller-auth-box,.formbox,.orders-card{border:1px solid #e6eaf0;border-radius:20px;background:#fff;box-shadow:var(--un-shadow)}
+.seller-panel{padding:24px}.formbox{background:#f9fafc}.field label{color:#4f6078}
+.field input,.field select,.field textarea{border:1px solid #dfe5ed;border-radius:12px;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#d8aa4c;box-shadow:0 0 0 3px #e5ad421c}
+.primary{background:linear-gradient(135deg,#1c5796,#17447d);border-radius:12px;box-shadow:0 4px 12px #174b8725}
+.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.smallbtn{border-radius:9px;background:#edf2f8;color:#385477}.smallbtn.danger{background:#fff0ef;color:#b83e3a}
+.account-page{color:var(--un-ink)}
+.account-reward{border-radius:19px;box-shadow:var(--un-shadow)}
+.reward-main{background:linear-gradient(110deg,#edf4fc,#f7f4eb);color:#1b3559}
+.reward-count{border-color:#dfbd70;color:#73551a}
+.account-shortcuts button{border-color:#e3e8ef;border-radius:17px;box-shadow:0 4px 15px #17243b08}
+.account-shortcuts button:hover,.account-links button:hover{background:#f8faff}
+.account-action,.account-links{border-color:#e5e9f0;border-radius:18px;box-shadow:0 4px 15px #17243b07}
+.account-links button{color:#263c5c}
+.account-links button>span,.shortcut-icon{color:#225b9c}
+.account-help{border-color:#dfe5ed;color:#23466f}
+.orders-card{padding:20px}
+#cartModal .modal-card,#settingsModal .modal-card{border-radius:22px}
+.bottom-nav{border:1px solid #e5e9f0!important;background:#ffffffed!important;box-shadow:0 -5px 24px #17243b10!important;backdrop-filter:blur(16px)}
+.bottom-nav button{color:#748096}.bottom-nav button.active{color:#174b87}
+.bottom-nav button.active:before{background:#eaf2fc}
+.footer{border-color:#e5e9f0;color:#8290a2}
+.toast{background:#172b49;border:1px solid #ffffff20;box-shadow:0 8px 25px #071d3c35;border-radius:13px}
+@media(max-width:700px){
+ .nav{gap:8px;padding:11px 13px}.brand{font-size:19px}
+ .wrap{padding:14px 13px 32px}
+ .hero{border-radius:21px}
+ .section-head{margin-top:23px}
+ .product{border-radius:15px}
+ .seller-panel{padding:15px}
+}
+@media(min-width:701px){
+ .search{min-width:210px}
+ .hero{min-height:270px}
+ .products{gap:18px}
+}
 </style></head>
 <body>
 <header class="topbar"><div class="nav">
