@@ -376,11 +376,45 @@ body{background:#25272b!important}
 .seller-shop-thumb{height:110px;border-radius:10px;background:#454b54;display:grid;place-items:center;overflow:hidden;font-size:38px}
 .seller-shop-thumb img{width:100%;height:100%;object-fit:cover}
 .seller-shop-product b{font-size:12px}.seller-shop-product small{font-weight:800;color:#edc56f}
+</style><style>
+/* High-visibility delivery selector + premium dimensional graphics */
+.topbar{background:linear-gradient(112deg,#101f36f5,#173c68f5 62%,#1d527bfa)!important;border-bottom:1px solid #e5ad4255!important}
+.nav{gap:14px}
+.brand{color:#fff;text-shadow:0 2px 12px #0005}
+.brandmark{position:relative;isolation:isolate;transform:perspective(140px) rotateY(-13deg) rotateX(8deg);background:linear-gradient(145deg,#fff0b5 0%,#edbd55 48%,#a96b18 100%)!important;border:1px solid #ffe6a4;box-shadow:inset 2px 2px 5px #fff9, inset -3px -4px 6px #8b571c66,0 8px 16px #0006!important}
+.location.location-cta{display:flex!important;align-items:center;gap:9px;min-width:205px;max-width:245px;padding:9px 12px!important;border-radius:14px!important;border:1px solid #e8bd61!important;background:linear-gradient(145deg,#fff0c8,#e8b64f)!important;color:#17243b!important;box-shadow:inset 0 1px 0 #fff9,0 5px 14px #0004!important;text-align:left;line-height:1.15}
+.location-cta .location-pin{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:linear-gradient(145deg,#244f80,#102c50);color:#fff;font-size:21px;display:grid;place-items:center;box-shadow:inset 0 1px 3px #ffffff55,0 3px 6px #0003}
+.location-copy{display:grid;gap:4px;min-width:0;flex:1}
+.location-copy small{font-size:9px;letter-spacing:1.05px;font-weight:900;color:#6b4a18}
+.location-copy b{display:block!important;color:#17243b!important;font-size:12px!important;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.location-chevron{font-size:18px;font-weight:900;color:#694b1e}
+.location-cta:active{transform:translateY(1px);box-shadow:inset 0 2px 5px #9c6b2a55!important}
+.hero{isolation:isolate;perspective:900px;box-shadow:0 18px 38px #0005,inset 0 1px 0 #ffffff30!important}
+.hero:after{width:360px;height:360px;right:4%;top:-105px;background:radial-gradient(circle at 35% 35%,#ffe2a5a8 0,#e5ad4255 20%,#61a6d333 43%,transparent 69%);filter:blur(1px)}
+.hero-art{transform:perspective(650px) rotateY(-18deg) rotateX(8deg) translateZ(20px);transform-style:preserve-3d;filter:drop-shadow(0 18px 13px #0008) drop-shadow(0 0 25px #e5ad4250)!important;text-shadow:2px 3px 0 #0005,5px 8px 15px #0008}
+.hero-copy{transform:translateZ(18px)}
+.product{transform-style:preserve-3d;box-shadow:0 8px 20px #0003,inset 0 1px 0 #ffffff12!important}
+.product:hover{transform:translateY(-5px) perspective(700px) rotateX(1.5deg);box-shadow:0 18px 30px #0005!important}
+.photo img,.detail-main-photo img,.seller-shop-thumb img{image-rendering:auto;backface-visibility:hidden;transform:translateZ(0)}
+.photo{overflow:hidden}
+.photo img{transition:transform .35s ease,filter .35s ease}
+.product:hover .photo img{transform:scale(1.035);filter:saturate(1.08) contrast(1.03)}
+.product-detail-modal,.seller-shop-modal{box-shadow:0 30px 90px #000a,inset 0 1px 0 #ffffff16}
+@media(max-width:700px){
+ .nav{display:flex;flex-wrap:wrap;gap:9px 11px;padding:11px 13px!important}
+ .brand{order:1;flex:1 1 auto;min-width:0;font-size:20px}
+ .location.location-cta{order:2;flex:1 0 100%;width:100%;max-width:none;min-height:48px;padding:8px 12px!important}
+ .location-copy small{font-size:9px}.location-copy b{font-size:13px!important}
+ .search{order:3;flex:1 0 100%;width:100%}
+ .search input{height:45px}
+ .hero-art{right:2%;bottom:9px;transform:perspective(450px) rotateY(-15deg) rotateX(8deg);font-size:74px}
+}
+@media(min-width:701px){.location.location-cta{min-width:215px}}
 </style></head>
 <body>
 <header class="topbar"><div class="nav">
 <div class="brand"><span class="brandmark">N</span>Unite Naga</div>
-<button class="location" onclick="openSettings()">DELIVER TO <b>📍 Choose your location⌄</b></button>
+<button class="location location-cta" type="button" onclick="openSettings()" aria-label="Choose your delivery location"><span class="location-pin" aria-hidden="true">⌖</span><span class="location-copy"><small>DELIVER TO</small><b id="headerLocationLabel">Choose your location</b></span><span class="location-chevron" aria-hidden="true">⌄</span></button>
 <div class="search"><span>⌕</span><input id="search" placeholder="Search Naga dresses, shawls, ornaments..." /></div>
 <button class="navbtn" id="customerBtn" onclick="setMode('customer')">Customer</button><button class="navbtn" id="sellerBtn" onclick="setMode('seller')">Seller</button><button class="navbtn" onclick="showOrders()">My orders</button><button class="navbtn" onclick="openAngh()">✦ A.N.G.H. AI</button><button class="navbtn" onclick="openSettings()">⚙ Settings</button><button class="navbtn cart" onclick="showCart()">🛍 Cart <span id="cartCount">0</span></button>
 </div></header>
