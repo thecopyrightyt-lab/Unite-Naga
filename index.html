@@ -966,14 +966,14 @@ async function adminSetSeller(userId,status){
 }
 
 
-async async function startGoogleLogin(intent){
+async function startGoogleLogin(intent){
  localStorage.setItem('unite_naga_oauth_intent',intent);
  const message=intent==='business'?'Starting secure Business Account sign-in…':'Starting secure customer sign-in…';
  if(intent==='business')$('sellerAuthMessage').textContent=message;else{$('customerAuthMessage').textContent=message;$('customerGoogleMessage').textContent=message}
  const {error}=await uniteNagaDb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin,queryParams:{prompt:'select_account'}}});
  if(error){localStorage.removeItem('unite_naga_oauth_intent');if(intent==='business')$('sellerAuthMessage').textContent='Google sign-in could not start: '+error.message;else{$('customerAuthMessage').textContent='Google sign-in could not start: '+error.message;$('customerGoogleMessage').textContent=error.message}}
 }
-async async function customerGoogleLogin(){await startGoogleLogin('customer')}
+async function customerGoogleLogin(){await startGoogleLogin('customer')}
 async function customerSignOut(){await uniteNagaDb.auth.signOut();signedInUser=null;updateCustomerGoogleAccount();$('accountUserName').textContent='User';toast('Signed out')}
 function updateCustomerGoogleAccount(){
  const signed=!!signedInUser;
@@ -1078,7 +1078,7 @@ $('sellerPhoneSignUp').addEventListener('click',sellerPhoneSignUp);
 $('sellerVerifyOtp').addEventListener('click',sellerVerifyOtp);
 $('sellerApplicationForm').addEventListener('submit',submitSellerApplication);
 ['sellerSignOut','sellerSignOutFromApply','sellerSignOutPending'].forEach(id=>$(id).addEventListener('click',sellerSignOut));
-async async function restoreAuthSession(){
+async function restoreAuthSession(){
  try{
   const {data,error}=await uniteNagaDb.auth.getSession();
   if(error)throw error;
