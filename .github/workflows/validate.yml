@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test A.N.G.H. API route
+        run: node --test tests/api-angh.test.js
       - name: Extract and syntax-check inline JavaScript
         run: |
           python - <<'PY'
