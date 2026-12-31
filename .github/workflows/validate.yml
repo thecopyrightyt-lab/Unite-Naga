@@ -1,0 +1,38 @@
+name: Validate Unite Naga
+on:
+  push:
+    branches: [feature/category-designs-multi-shop]
+  pull_request:
+    branches: [feature/category-designs-multi-shop]
+jobs:
+  inline-javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Extract and syntax-check inline JavaScript
+        run: |
+          python - <<'PY'
+          import re, pathlib, subprocess, sys
+          html = pathlib.Path('index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>', html, re.I)
+          checked = 0
+          for attrs, body in scripts:
+              if re.search(r'\\bsrc\\s*=', attrs, re.I):
+                  continue
+              kind = re.search(r'\\btype\\s*=\\s*[\"\\']([^\"\\']+)', attrs, re.I)
+              if kind and kind.group(1).lower() not in ('text/javascript', 'application/javascript', 'module'):
+                  continue
+              path = pathlib.Path(f'/tmp/unite-inline-{checked}.js')
+              path.write_text(body, encoding='utf-8')
+              subprocess.run(['node', '--check', str(path)], check=True)
+              checked += 1
+          if not checked:
+              sys.exit('No inline JavaScript blocks were checked')
+          print(f'Syntax check passed for {checked} inline JavaScript block(s).')
+          PY
