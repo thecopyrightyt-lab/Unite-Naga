@@ -630,6 +630,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 <div id="discoverCategories"><section class="angh-home-card"><div class="angh-home-copy"><small>YOUR FREE-TO-USE AI COMPANION</small><b>Meet A.N.G.H. AI ✦</b><span>Chat about anything — learning, writing, ideas, everyday questions and shopping.</span></div><button class="angh-home-action" type="button" onclick="openAngh()">Start chatting ↗</button></section><div class="offer-strip"><article class="offer-card"><small>Unite Naga offers</small><h3>Naga Special<br>Spotlight</h3><p>Celebrate local craft and culture</p><span class="offer-art">👘</span></article><article class="offer-card alt"><small>Local favourites</small><h3>Wear your<br>heritage</h3><p>Explore traditional styles</p><span class="offer-art">🧵</span></article></div>
 <div class="section-head"><div><h2>Explore Naga Special</h2><p>Traditional dresses, shawls and ornaments.</p></div></div><div class="home-subcats"><button onclick="chooseCategory('Naga Special')">👘 Naga Traditional Wear</button><button onclick="chooseCategory('Naga Ornaments')">📿 Beadwork & Ornaments</button><button onclick="chooseCategory('Fashion & Clothing')">🧵 Clothing & Textiles</button><button onclick="goPage(2,null)">🍲 Food & Dining</button><button onclick="goPage(4,null)">▦ Everyday</button></div><div class="heritage-collections" aria-label="Shop Naga collections"><button class="heritage-tile textile" onclick="chooseCategory('Naga Special')"><span class="heritage-icon">🧣</span><span class="heritage-copy"><b>Handwoven stories</b><small>Shawls & textiles</small></span><span class="heritage-arrow">↗</span></button><button class="heritage-tile attire" onclick="chooseCategory('Fashion & Clothing')"><span class="heritage-icon">👘</span><span class="heritage-copy"><b>Wear your roots</b><small>Traditional clothing</small></span><span class="heritage-arrow">↗</span></button><button class="heritage-tile craft" onclick="chooseCategory('Naga Ornaments')"><span class="heritage-icon">📿</span><span class="heritage-copy"><b>Crafted heritage</b><small>Beads & ornaments</small></span><span class="heritage-arrow">↗</span></button></div><section class="categories" id="categories"></section></div><section id="categoryHub" class="category-hub hide" aria-label="Browse all categories"><aside class="category-rail" id="categoryRail"></aside><div class="category-hub-content" id="categoryHubContent"></div></section>
   <section id="catalogue">
+    <div id="demoCatalogNotice" class="hide" role="status" style="margin:0 0 14px;padding:13px 15px;border:1px solid #e7c98a;background:#fff8e6;color:#75551a;border-radius:13px;font-size:12px;line-height:1.5"><b>Presentation preview · sample listings</b><br>Example products only. These are not real seller listings and cannot be ordered.</div>
     <div class="section-head"><div><h2 id="catalogueTitle">Discover Naga Special</h2><p>Traditional wear, handwoven textiles and local craftsmanship.</p></div><div class="filters" id="filters"><button class="chip active" data-filter="all">All</button><button class="chip" data-filter="popular">Popular</button><button class="chip" data-filter="new">New</button></div></div>
     <div class="products" id="products"></div>
   </section>
@@ -937,7 +938,7 @@ function openSellerShop(shopName){
  $('sellerShopModal').classList.add('show');
 }
 function closeSellerShop(){$('sellerShopModal').classList.remove('show')}
-function addCart(id){let p=items.find(x=>String(x.id)===String(id));if(!p||!p.visible||!p.available)return;cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
+function addCart(id){let p=items.find(x=>String(x.id)===String(id));if(!p||!p.visible||!p.available)return;if(p.demo){toast('Sample listing only — ordering is disabled in presentation preview.');return}cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
 function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');renderOrders();$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'})}
 function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
@@ -994,10 +995,17 @@ async function loadSellerProducts(){
  renderInventory();renderProducts();
 }
 async function loadPublicCatalogue(){
+ const notice=$('demoCatalogNotice');
  const {data,error}=await uniteNagaDb.from('products').select('id,shop_id,name,description,category,price_inr,image_url,is_available,is_visible,shops(name)').eq('is_visible',true).eq('is_available',true);
- if(error){console.warn('Public catalogue could not be loaded',error.message);items=[];renderProducts();return}
- items=(data||[]).map(p=>({id:p.id,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
- renderProducts();
+ if(error||!Array.isArray(data)||data.length===0){
+  if(error)console.warn('Public catalogue unavailable; using clearly labelled presentation samples.',error.message);
+  items=starter.map(x=>({...x,demo:true}));
+  if(notice)notice.classList.remove('hide');
+  renderProducts();if(page===5)renderCategoryHub();return;
+ }
+ if(notice)notice.classList.add('hide');
+ items=data.map(p=>({id:p.id,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
+ renderProducts();if(page===5)renderCategoryHub();
 }
 
 
