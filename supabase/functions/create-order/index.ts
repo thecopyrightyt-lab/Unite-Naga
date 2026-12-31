@@ -43,7 +43,8 @@ Deno.serve(async (req: Request) => {
   }
   if ([...quantities.values()].some(q => q > 50)) return json({ error: "Maximum quantity per item is 50." }, 400);
 
-  const { data: existing } = await admin.from("orders").select("id,order_number,status,total_inr").eq("customer_id", user.id).eq("idempotency_key", idempotencyKey).maybeSingle();
+  const { data: existing, error: existingError } = await admin.from("orders").select("id,order_number,status,total_inr").eq("customer_id", user.id).eq("idempotency_key", idempotencyKey).maybeSingle();
+  if (existingError) return json({ error: "Could not verify this checkout reference. Please retry." }, 500);
   if (existing) return json({ order: existing, reused: true });
 
   const ids = [...quantities.keys()];
@@ -78,7 +79,21 @@ Deno.serve(async (req: Request) => {
     delivery_latitude: latitude, delivery_longitude: longitude, delivery_address: String(body?.delivery_address || "").slice(0,500) || null,
     customer_note: String(body?.customer_note || "").slice(0,500) || null, idempotency_key: idempotencyKey, status: "pending_payment", payment_status: "pending",
   }).select("id,order_number,status,total_inr").single();
-  if (orderError || !order) return json({ error: "Could not create your order." }, 500);
+  if (orderError || !order) {
+    // Two rapid retries can pass the lookup together. The unique constraint on
+    // (customer_id, idempotency_key) makes the second insert lose safely; return
+    // the already-created order instead of showing a misleading checkout error.
+    if (orderError?.code === "23505") {
+      const { data: racedOrder, error: racedLookupError } = await admin
+        .from("orders")
+        .select("id,order_number,status,total_inr")
+        .eq("customer_id", user.id)
+        .eq("idempotency_key", idempotencyKey)
+        .maybeSingle();
+      if (!racedLookupError && racedOrder) return json({ order: racedOrder, reused: true });
+    }
+    return json({ error: "Could not create your order. Please retry." }, 500);
+  }
   const { error: itemError } = await admin.from("order_items").insert(orderItems.map(item => ({ ...item, order_id: order.id })));
   if (itemError) {
     await admin.from("orders").delete().eq("id", order.id);
