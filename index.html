@@ -39,6 +39,9 @@ body{background:#f4f7ff;color:#14213d;padding-bottom:86px}.topbar{background:lin
 .modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .order-line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 @media(max-width:520px){.page-tabs{top:112px}.page-tab{padding:10px 12px;font-size:12px}.orders-card{padding:15px}}
+
+/* Admin Control Center — responsive, intentionally capability-gated */
+.admin-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.admin-heading h2{font:900 27px Manrope,sans-serif;margin:5px 0}.admin-kicker{font-size:10px;letter-spacing:1.7px;font-weight:900;color:var(--orange)}.admin-secure{font-size:10px;font-weight:900;letter-spacing:.7px;padding:9px 12px;border-radius:30px;background:#eaf6ef;color:#287a55}.admin-tabs{display:flex;gap:7px;overflow-x:auto;padding:16px 0 12px;margin:12px 0;border-bottom:1px solid var(--line)}.admin-tabs button{white-space:nowrap;background:#f3f5f9;color:#46536a;border:1px solid #e3e8f0;border-radius:11px;padding:10px 13px;font-size:12px;font-weight:850}.admin-tabs button.active{background:#123f86;color:white;border-color:#123f86}.admin-section{display:none;min-height:180px}.admin-section.active{display:block}.admin-welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px;background:#f4f7fc;border-radius:15px}.admin-welcome b{font:850 17px Manrope,sans-serif}.admin-welcome p{margin:4px 0 0;color:var(--muted);font-size:12px}.admin-welcome>span{font-size:11px;color:#287a55;font-weight:850}.admin-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.admin-overview-grid article{display:grid;gap:7px;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--paper)}.admin-overview-grid small{font-size:9px;letter-spacing:1px;font-weight:900;color:var(--muted)}.admin-overview-grid b{font:850 18px Manrope,sans-serif}.admin-overview-grid span{font-size:12px;color:var(--muted)}.admin-overview-grid button{justify-self:start;background:#edf4ff;color:#164b91;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:850}.admin-placeholder{margin:15px 0;padding:22px;border:1px dashed #d7dfeb;border-radius:15px;background:#f8faff;color:var(--ink)}.admin-placeholder b{font:850 16px Manrope,sans-serif}.admin-placeholder p{font-size:13px;line-height:1.6;color:var(--muted);max-width:650px;margin:8px 0 0}.admin-safety-note{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:#fff8e9;color:#76591d;font-size:11px;line-height:1.5}@media(max-width:520px){.admin-heading h2{font-size:23px}.admin-overview-grid{grid-template-columns:1fr}.admin-tabs button{padding:9px 11px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>
 /* Unite Naga premium marketplace refresh */
@@ -719,9 +722,30 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
     </div>
   </section>
   <section class="orders-card hide" id="adminPanel">
-    <div class="panel-head"><div><h2>Unite Naga · Admin</h2><p class="meta">Seller approvals and marketplace oversight.</p></div><span class="eyebrow" style="color:var(--green)">ADMIN ACCESS</span></div>
-    <div class="section-head"><div><h3>Business applications</h3><p>Review new Business Account registrations.</p></div></div><div id="adminSellerList"><p class="note">Loading applications…</p></div>
-    <div class="section-head"><div><h3>Recent orders</h3><p>Read-only order and payment overview.</p></div></div><div id="adminOrdersList"><p class="note">Loading orders…</p></div>
+    <div class="admin-heading"><div><span class="admin-kicker">UNITE NAGA CONTROL CENTER</span><h2>Admin dashboard</h2><p class="meta">Marketplace operations · Protected owner workspace</p></div><span class="admin-secure">🔒 AUTHORIZED ACCESS</span></div>
+    <nav class="admin-tabs" aria-label="Admin sections">
+      <button class="active" type="button" data-admin-section="overview" onclick="adminShowSection('overview')">Overview</button>
+      <button type="button" data-admin-section="sellers" onclick="adminShowSection('sellers')">Sellers</button>
+      <button type="button" data-admin-section="customers" onclick="adminShowSection('customers')">Customers</button>
+      <button type="button" data-admin-section="catalogue" onclick="adminShowSection('catalogue')">Shops & products</button>
+      <button type="button" data-admin-section="orders" onclick="adminShowSection('orders')">Orders</button>
+      <button type="button" data-admin-section="memberships" onclick="adminShowSection('memberships')">Memberships</button>
+      <button type="button" data-admin-section="settings" onclick="adminShowSection('settings')">Settings</button>
+      <button type="button" data-admin-section="audit" onclick="adminShowSection('audit')">Audit log</button>
+    </nav>
+    <div class="admin-section active" id="adminSectionOverview">
+      <div class="admin-welcome"><div><b>Marketplace overview</b><p>Live operational information available through the current secure database policies.</p></div><span>● Connected session</span></div>
+      <div class="admin-overview-grid"><article><small>SELLER APPLICATIONS</small><b>Review queue</b><span>Approve or suspend business accounts</span><button type="button" onclick="adminShowSection('sellers')">Manage sellers ↗</button></article><article><small>MARKETPLACE ORDERS</small><b>Recent activity</b><span>Review order and payment status</span><button type="button" onclick="adminShowSection('orders')">View orders ↗</button></article></div>
+      <div class="section-head"><div><h3>Recent orders</h3><p>Read-only order and payment overview.</p></div></div><div id="adminOrdersList"><p class="note">Loading orders…</p></div>
+    </div>
+    <div class="admin-section" id="adminSectionSellers"><div class="section-head"><div><h3>Seller management</h3><p>Review applications and manage seller account status.</p></div></div><div id="adminSellerList"><p class="note">Loading applications…</p></div></div>
+    <div class="admin-section" id="adminSectionOrders"><div class="section-head"><div><h3>Order management</h3><p>Current access is read-only. Refunds and order changes require verified server-side actions.</p></div></div><div id="adminOrdersListMirror" class="admin-placeholder">Order overview is shown on the Overview tab.</div></div>
+    <div class="admin-section" id="adminSectionCustomers"><div class="admin-placeholder"><b>Customer management is being secured</b><p>Customer profiles and account administration will be connected through a server-side Admin API. Passwords, sign-in tokens and private credentials will never be visible here.</p></div></div>
+    <div class="admin-section" id="adminSectionCatalogue"><div class="admin-placeholder"><b>Shop and product moderation</b><p>Admin read/update policies for shops and products must be verified before moderation controls are enabled.</p></div></div>
+    <div class="admin-section" id="adminSectionMemberships"><div class="admin-placeholder"><b>Membership management</b><p>Membership visibility and status changes will be enabled after dedicated admin policies and audited server-side actions are in place.</p></div></div>
+    <div class="admin-section" id="adminSectionSettings"><div class="admin-placeholder"><b>Marketplace settings</b><p>App-wide settings will be connected to a protected configuration service. No browser-only setting will be treated as authoritative.</p></div></div>
+    <div class="admin-section" id="adminSectionAudit"><div class="admin-placeholder"><b>Admin activity log</b><p>An append-only audit log is required before sensitive administrative actions are enabled.</p></div></div>
+    <p class="admin-safety-note">Security notice: this dashboard never exposes passwords, access tokens, refresh tokens or Supabase service-role keys. Features marked as being secured remain disabled until backend authorization is verified.</p>
   </section>
 </main>
 <footer class="footer">Unite Naga · Discover and support local businesses in Nagaland.</footer>
@@ -1009,6 +1033,10 @@ async function loadPublicCatalogue(){
 }
 
 
+function adminShowSection(name){
+ document.querySelectorAll('#adminPanel .admin-section').forEach(section=>section.classList.toggle('active',section.id==='adminSection'+name.charAt(0).toUpperCase()+name.slice(1)));
+ document.querySelectorAll('#adminPanel [data-admin-section]').forEach(button=>{const active=button.dataset.adminSection===name;button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false')});
+}
 async function loadAdminDashboard(){
  const {data:sellers,error:sellerErr}=await uniteNagaDb.from('seller_accounts').select('user_id,display_name,contact_phone,status,created_at').order('created_at',{ascending:false}).limit(50);
  if(sellerErr){$('adminSellerList').textContent=sellerErr.message}else{
