@@ -39,3 +39,29 @@ The account is authenticated, but this audit does not claim that its admin claim
 - Do not store admin status in localStorage or user-editable `user_metadata`.
 - Do not expose Supabase service-role credentials to the browser.
 - Do not run migrations or change Auth claims on the shared Supabase project until a separate development backend is available and the owner approves the deployment plan.
+
+## Live database re-check — 2027-01-01
+
+The shared Supabase database was inspected read-only. No schema, policy, Auth claim, or production setting was changed.
+
+### Verified policy coverage
+
+- Admin (`app_metadata.role = 'admin'`) can read seller accounts and update seller-account status.
+- Admin can read shops and update shop records.
+- Admin can read orders, order items, payments, and shop membership payment records.
+- Products have owner insert/update/delete and owner/public read policies, but no explicit admin moderation policy.
+- `shop_memberships` has an owner-read policy but no admin-read policy.
+- No public admin audit-log table or policy is present.
+- Customer Auth directory access is not available to the browser client and must remain a server-side Admin API capability.
+
+### Current data snapshot
+
+At the time of this read-only check, the following tables each returned zero rows: `seller_accounts`, `shops`, `products`, `orders`, and `shop_memberships`. This is a snapshot, not a claim that no users exist in Supabase Auth.
+
+### Dashboard changes
+
+The development dashboard now shows live seller, order, and shop totals; displays shop active/inactive breakdown; mirrors the read-only order list in the Orders tab; and reports whether its three permitted read sources responded. Empty data is presented as an honest empty state rather than demo records.
+
+### Remaining security-gated work
+
+Customers, product moderation, membership administration, marketplace settings, and audit history remain explicitly unavailable until a free isolated development backend is available and reviewed server-side policies/actions are implemented. Do not create paid Supabase branches, modify the shared database, or assign admin claims as part of routine UI work. Production remains untouched.
