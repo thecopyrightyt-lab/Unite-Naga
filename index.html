@@ -655,6 +655,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 .customer-shop-track-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.customer-shop-track-head b{font-size:12px}.customer-shop-track-head span{font-size:10px;color:#236b51;font-weight:850;text-align:right}
 .customer-shop-item{padding:4px 0;font-size:11px;color:var(--muted)}.customer-order-actions{display:flex;justify-content:flex-end;margin-top:10px}
 
+.membership-detail{display:block;margin-top:4px;font-size:10px;color:var(--muted);line-height:1.45}
 </style>
 </head>
 <body>
@@ -858,8 +859,12 @@ function renderShops(){
  $('shopCount').textContent=shops.length+' '+(shops.length===1?'shop':'shops');
  list.innerHTML=shops.map((shop,index)=>{
   const price=membershipCost(index),priceText=price===null?'Pricing to be confirmed':'₹'+price,priceSub=price===null?'monthly':'/ month';
-  const state=shop.status==='active'?'● Active · selling enabled':shop.status==='paused'?'⏸ Expired · selling paused':shop.status==='activation_pending'?'◷ Payment verified · activation pending':'🔒 Membership required';
-  return '<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':index===1?'Second shop':'Additional shop')+'</small><span class="membership-state">'+state+'</span></div><div class="shop-price"><b>'+priceText+'</b><small>'+priceSub+'</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>';
+  const state=shop.status==='active'?'● Active · selling enabled':shop.status==='paused'?'⏸ Expired / inactive':shop.status==='activation_pending'?'◷ Payment recorded · activation pending':'🔒 Membership required';
+  const end=shop.membership?.current_period_end?new Date(shop.membership.current_period_end):null;
+  const endText=end&&!Number.isNaN(end.getTime())?'Period ends '+end.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'No active billing period';
+  const paid=shop.membership?.amount_inr?'Last recorded plan: ₹'+Number(shop.membership.amount_inr).toLocaleString('en-IN'):'';
+  const detail=[paid,endText].filter(Boolean).join(' · ');
+  return '<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':index===1?'Second shop':'Additional shop')+'</small><span class="membership-state">'+state+'</span>'+(detail?'<span class="membership-detail">'+escapeHtml(detail)+'</span>':'')+'</div><div class="shop-price"><b>'+priceText+'</b><small>'+priceSub+'</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>';
  }).join('')||'<p class="note">No shops registered yet. Register your first shop to continue.</p>';
  updateMembershipGate();
 }
@@ -1318,9 +1323,14 @@ async function refreshSellerBackend(){
   shops=shopRows||[];
   if(shops.length){
     const ids=shops.map(x=>x.id);
-    const {data:memberships,error:membershipError}=await uniteNagaDb.from('shop_memberships').select('shop_id,status,current_period_end,amount_inr').in('shop_id',ids);
+    const {data:memberships,error:membershipError}=await uniteNagaDb.from('shop_memberships').select('shop_id,status,current_period_start,current_period_end,amount_inr,created_at,updated_at').in('shop_id',ids).order('updated_at',{ascending:false});
     if(membershipError)throw membershipError;
-    shops=shops.map(shop=>{const m=(memberships||[]).find(x=>x.shop_id===shop.id&&x.status==='active'&&x.current_period_end&&new Date(x.current_period_end)>new Date());return {...shop,status:m&&shop.is_active?'active':m?'activation_pending':shop.is_active?'paused':'pending',membership:m||null}});
+    shops=shops.map(shop=>{
+     const m=(memberships||[]).find(x=>x.shop_id===shop.id)||null;
+     const periodCurrent=!!m&&m.status==='active'&&!!m.current_period_end&&new Date(m.current_period_end)>new Date();
+     const status=periodCurrent&&shop.is_active?'active':periodCurrent?'activation_pending':(m&&['past_due','expired'].includes(m.status))||shop.is_active?'paused':'pending';
+     return {...shop,status,membership:m};
+    });
   }
   activeShopId=shops.find(x=>x.status==='active')?.id||shops[0]?.id||null;renderShops();await loadSellerProducts();await loadSellerOrders();
  }catch(error){$('sellerAuthMessage').textContent=error.message||'Could not connect to the seller database.';show('sellerSignedOut',true);show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false)}
