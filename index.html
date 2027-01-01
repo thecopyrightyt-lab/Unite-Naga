@@ -935,7 +935,7 @@ function renderProducts(){
 }
 function renderInventory(){
  const current=items.filter(x=>String(x.shop_id)===String(activeShopId));
- $('inventory').innerHTML=current.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No products in this shop yet. Add your first product after membership activation.</p>';
+ $('inventory').innerHTML=current.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.product_code||'ID pending')} · ₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Remove</button></div></div>`).join('')||'<p class="meta">No products in this shop yet. Add your first product after membership activation.</p>';
 }
 function bottomNavigate(target){if(target==='account'&&!signedInUser){openWelcomeAuth('customer')}document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');updateCustomerGoogleAccount();refreshCustomerAccountPanel();$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';window.scrollTo({top:0,behavior:'smooth'})}}
 function saveWishlist(){localStorage.setItem('unite_naga_wishlist',JSON.stringify(wishlist))}
@@ -1013,9 +1013,9 @@ $('anghOverlay').addEventListener('click',e=>{if(e.target===$('anghOverlay'))clo
 async function loadSellerProducts(){
  if(!signedInUser||!shops.length){items=[];renderInventory();renderProducts();return}
  const ids=shops.map(x=>x.id);
- const {data,error}=await uniteNagaDb.from('products').select('id,shop_id,name,description,category,price_inr,image_url,is_available,is_visible').in('shop_id',ids);
+ const {data,error}=await uniteNagaDb.from('products').select('id,product_code,shop_id,name,description,category,price_inr,image_url,is_available,is_visible').in('shop_id',ids);
  if(error){toast('Could not load products: '+error.message);return}
- items=(data||[]).map(p=>({id:p.id,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:shops.find(x=>x.id===p.shop_id)?.name||'My shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
+ items=(data||[]).map(p=>({id:p.id,product_code:p.product_code,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:shops.find(x=>x.id===p.shop_id)?.name||'My shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
  renderInventory();renderProducts();
 }
 async function loadPublicCatalogue(){
@@ -1028,7 +1028,7 @@ async function loadPublicCatalogue(){
   renderProducts();if(page===5)renderCategoryHub();return;
  }
  if(notice)notice.classList.add('hide');
- items=data.map(p=>({id:p.id,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
+ items=data.map(p=>({id:p.id,product_code:p.product_code,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
  renderProducts();if(page===5)renderCategoryHub();
 }
 
@@ -1137,9 +1137,9 @@ async function customerAccountVerifyOtp(){const phone=customerPendingPhone||norm
 async function customerAccountResendOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerAccountPhone').value);if(!phone){$('customerAccountAuthMessage').textContent='Enter a valid phone number first.';return}const {error}=await uniteNagaDb.auth.resend({type:'signup',phone});$('customerAccountAuthMessage').textContent=error?formatUnitePhoneAuthError(error):'A new verification code has been requested. Check your SMS messages.'}
 async function loadCustomerOrders(){
  if(!signedInUser)return;
- const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_name,quantity)').order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_name,product_code,quantity)').order('created_at',{ascending:false}).limit(50);
  if(error){toast('Could not load order history: '+error.message);return}
- orders=(data||[]).map(o=>({id:o.order_number,dbId:o.id,total:o.total_inr,status:o.status,createdAt:new Date(o.created_at).getTime(),items:(o.order_items||[]).map(i=>({name:i.product_name+' × '+i.quantity}))}));
+ orders=(data||[]).map(o=>({id:o.order_number,dbId:o.id,total:o.total_inr,status:o.status,createdAt:new Date(o.created_at).getTime(),items:(o.order_items||[]).map(i=>({name:i.product_name+' · '+(i.product_code||'ID unavailable')+' × '+i.quantity}))}));
  renderOrders();
 }
 
