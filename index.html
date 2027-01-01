@@ -641,6 +641,12 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 .seller-order-safety{margin:14px 0 0;padding:11px 13px;background:#fff8e9;border-radius:12px;color:#76591d;font-size:11px;line-height:1.5}
 @media(max-width:520px){.seller-orders{padding:14px}.seller-order-stats{gap:7px}.seller-order-stats>div{padding:10px}.seller-order-stats b{font-size:18px}.seller-order-card{padding:12px}}
 
+/* Seller product photo upload and inventory thumbnails */
+.product-photo-preview{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f8faff}
+.product-photo-preview[hidden]{display:none}.product-photo-preview img{width:84px;height:84px;object-fit:cover;border-radius:9px;background:#edf1f7}
+.seller-item .mini-emoji img{width:48px;height:48px;object-fit:cover;border-radius:10px;display:block}
+#itemPhotoFile{width:100%;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--paper);font-size:12px}
+
 </style>
 </head>
 <body>
@@ -739,7 +745,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
             <div class="field"><label>Product icon (fallback)</label><input id="itemEmoji" maxlength="8" placeholder="🍜" value="🛍️"></div>
             <div class="field"><label>Selected shop</label><input id="itemShop" placeholder="Your shop"></div>
           </div>
-          <div class="field"><label>Product photo URL</label><input id="itemImage" type="url" placeholder="https://..."></div><div class="field"><label>Short description</label><input id="itemDesc" placeholder="A little detail about this item"></div>
+          <div class="field"><label>Upload product photo</label><input id="itemPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="meta">JPG, PNG or WebP · up to 5 MB. Your photo is stored securely under this shop.</small><div class="product-photo-preview" id="productPhotoPreviewWrap" hidden><img id="productPhotoPreview" alt="Product photo preview"><button type="button" class="smallbtn" onclick="clearProductPhoto()">Remove selected photo</button></div></div><div class="field"><label>Or paste an image URL (optional)</label><input id="itemImage" type="url" placeholder="https://..."></div><div class="field"><label>Short description</label><input id="itemDesc" placeholder="A little detail about this item"></div>
           <div class="formrow">
             <div class="field"><label>Availability</label><select id="itemAvailable"><option value="yes">Available</option><option value="no">Out of stock</option></select></div>
             <div class="field"><label>Visibility</label><select id="itemVisible"><option value="yes">Visible in store</option><option value="no">Hidden</option></select></div>
@@ -966,7 +972,7 @@ function renderProducts(){
 }
 function renderInventory(){
  const current=items.filter(x=>String(x.shop_id)===String(activeShopId));
- $('inventory').innerHTML=current.map(x=>`<div class="seller-item"><div class="mini-emoji">${escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.product_code||productDisplayCode(x.id))} · ₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Archive</button></div></div>`).join('')||'<p class="meta">No products in this shop yet. Add your first product after membership activation.</p>';
+ $('inventory').innerHTML=current.map(x=>`<div class="seller-item"><div class="mini-emoji">${x.image?`<img src="${escapeHtml(x.image)}" alt="" loading="lazy">`:escapeHtml(x.emoji||'🛍️')}</div><div class="details"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.product_code||productDisplayCode(x.id))} · ₹${Number(x.price).toLocaleString('en-IN')} · ${x.available?'In stock':'Out of stock'} · ${x.visible?'Visible':'Hidden'}</small></div><div class="actions"><button class="smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="smallbtn ${x.visible?'':'good'}" onclick="toggleVisible('${x.id}')">${x.visible?'Hide':'Show'}</button><button class="smallbtn" onclick="toggleStock('${x.id}')">${x.available?'Out of stock':'Restock'}</button><button class="smallbtn danger" onclick="removeItem('${x.id}')">Archive</button></div></div>`).join('')||'<p class="meta">No products in this shop yet. Add your first product after membership activation.</p>';
 }
 function bottomNavigate(target){if(target==='account'&&!signedInUser){openWelcomeAuth('customer')}document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));const active={home:'bottomHome',you:'bottomYou',categories:'bottomCategories',account:'bottomAccount'}[target];if(active)$(active).classList.add('active');$('accountPanel').classList.toggle('hide',target!=='account');if(target!=='account')$('ordersPanel').classList.add('hide');if(target==='home'){if(mode==='seller')setMode('customer');goPage(1,null);$('homeHero').scrollIntoView({behavior:'smooth',block:'start'})}if(target==='you'){if(mode==='seller')setMode('customer');showOrders()}if(target==='categories'){if(mode==='seller')setMode('customer');goPage(5,null)}if(target==='account'){if(mode==='seller')setMode('customer');updateCustomerGoogleAccount();refreshCustomerAccountPanel();$('discoverCategories').classList.add('hide');$('catalogue').classList.add('hide');$('categoryHub').classList.add('hide');$('homeHero').classList.add('hide');$('ordersPanel').classList.add('hide');$('accountPanel').classList.remove('hide');$('accountUserName').textContent=signedInUser?uniteUserLabel(signedInUser):'User';window.scrollTo({top:0,behavior:'smooth'})}}
 function saveWishlist(){localStorage.setItem('unite_naga_wishlist',JSON.stringify(wishlist))}
@@ -996,19 +1002,53 @@ function closeSellerShop(){$('sellerShopModal').classList.remove('show')}
 function addCart(id){let p=items.find(x=>String(x.id)===String(id));if(!p||!p.visible||!p.available)return;if(p.demo){toast('Sample listing only — ordering is disabled in presentation preview.');return}cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
 function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');renderOrders();$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'})}
-function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
+function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';clearProductPhoto();$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
+let selectedProductPhoto=null,productPhotoPreviewUrl=null;
+function clearProductPhoto(){
+ selectedProductPhoto=null;
+ const input=$('itemPhotoFile');if(input)input.value='';
+ const wrap=$('productPhotoPreviewWrap');if(wrap)wrap.hidden=true;
+ const img=$('productPhotoPreview');if(img)img.removeAttribute('src');
+ if(productPhotoPreviewUrl){URL.revokeObjectURL(productPhotoPreviewUrl);productPhotoPreviewUrl=null}
+}
+$('itemPhotoFile')?.addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file){clearProductPhoto();return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Choose a JPG, PNG or WebP image');clearProductPhoto();return}
+ if(file.size>5*1024*1024){toast('Product photo must be 5 MB or smaller');clearProductPhoto();return}
+ selectedProductPhoto=file;
+ if(productPhotoPreviewUrl)URL.revokeObjectURL(productPhotoPreviewUrl);
+ productPhotoPreviewUrl=URL.createObjectURL(file);
+ $('productPhotoPreview').src=productPhotoPreviewUrl;
+ $('productPhotoPreviewWrap').hidden=false;
+});
+async function uploadProductPhoto(shopId){
+ if(!selectedProductPhoto)return null;
+ const file=selectedProductPhoto,ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
+ if(!ext)throw new Error('Unsupported product photo format.');
+ const userId=signedInUser?.id;if(!userId)throw new Error('Sign in again before uploading a product photo.');
+ const path=shopId+'/'+userId+'/'+crypto.randomUUID()+'.'+ext;
+ const {error}=await uniteNagaDb.storage.from('unite-naga-product-images').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
+ if(error)throw error;
+ return uniteNagaDb.storage.from('unite-naga-product-images').getPublicUrl(path).data.publicUrl;
+}
 $('itemForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!signedInUser||sellerRecord?.status!=='approved'||!activeShopId){toast('Choose a registered shop first');return}
  if(!hasActiveMembership(activeShopId)){toast('Activate this shop membership before listing products');updateMembershipGate();return}
- const id=$('editId').value;
- const payload={shop_id:activeShopId,name:$('itemName').value.trim(),category:$('itemCategory').value,price_inr:Math.round(Number($('itemPrice').value)),description:$('itemDesc').value.trim()||null,image_url:$('itemImage')?.value.trim()||null,is_available:$('itemAvailable').value==='yes',is_visible:$('itemVisible').value==='yes'};
- const query=id?uniteNagaDb.from('products').update(payload).eq('id',id):uniteNagaDb.from('products').insert(payload);
- const {error}=await query;
- if(error){toast(error.message||'Could not save product');return}
- toast(id?'Product updated':'Product added');resetForm();await loadSellerProducts();
+ const id=$('editId').value,shopId=activeShopId,save=$('saveBtn');
+ if(save.disabled)return;
+ save.disabled=true;save.textContent=selectedProductPhoto?'Uploading photo…':'Saving…';
+ try{
+  let imageUrl=$('itemImage')?.value.trim()||null;
+  if(selectedProductPhoto)imageUrl=await uploadProductPhoto(shopId);
+  const payload={shop_id:shopId,name:$('itemName').value.trim(),category:$('itemCategory').value,price_inr:Math.round(Number($('itemPrice').value)),description:$('itemDesc').value.trim()||null,image_url:imageUrl,is_available:$('itemAvailable').value==='yes',is_visible:$('itemVisible').value==='yes'};
+  const query=id?uniteNagaDb.from('products').update(payload).eq('id',id).eq('shop_id',shopId):uniteNagaDb.from('products').insert(payload);
+  const {error}=await query;if(error)throw error;
+  toast(id?'Product updated':'Product added');resetForm();await loadSellerProducts();
+ }catch(error){toast(error.message||'Could not save product. Check the photo storage migration and try again.')}
+ finally{save.disabled=false;save.textContent=$('editId').value?'Save changes':'＋ Publish product'}
 });
-function editItem(id){let x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return}$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
+function editItem(id){let x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return}clearProductPhoto();$('editId').value=x.id;$('itemName').value=x.name;$('itemCategory').value=x.category;$('itemPrice').value=x.price;$('itemEmoji').value=x.emoji;$('itemShop').value=x.shop;$('itemDesc').value=x.desc;$('itemImage').value=x.image||'';$('itemAvailable').value=x.available?'yes':'no';$('itemVisible').value=x.visible?'yes':'no';$('formTitle').textContent='Edit item';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');$('itemName').focus()}
 async function toggleVisible(id){const x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return;}const {error}=await uniteNagaDb.from('products').update({is_visible:!x.visible}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
 async function toggleStock(id){const x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return;}const {error}=await uniteNagaDb.from('products').update({is_available:!x.available}).eq('id',id);if(error){toast(error.message);return}await loadSellerProducts()}
 async function removeItem(id){const x=items.find(p=>String(p.id)===String(id));if(!x||String(x.shop_id)!==String(activeShopId)||!hasActiveMembership(activeShopId)){toast('An active membership is required to manage products');return}if(!confirm('Archive this product? It will disappear from the public catalogue and cannot be ordered, but its record and product ID will be preserved for existing order history. You can show it again later.'))return;const {data,error}=await uniteNagaDb.from('products').update({is_visible:false,is_available:false,updated_at:new Date().toISOString()}).eq('id',id).select('id').maybeSingle();if(error){toast('Could not archive product: '+error.message);return}if(!data){toast('No product was archived. Refresh and check your shop access.');return}await loadSellerProducts();toast('Product archived. Order history and product ID are preserved.')}
