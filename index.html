@@ -1029,7 +1029,7 @@ async function loadPublicCatalogue(){
   renderProducts();if(page===5)renderCategoryHub();return;
  }
  if(notice)notice.classList.add('hide');
- items=data.map(p=>({id:p.id,product_code:p.product_code,shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
+ items=data.map(p=>({id:p.id,product_code:p.product_code||productDisplayCode(p.id),shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:p.shops?.name||'Local shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
  renderProducts();if(page===5)renderCategoryHub();
 }
 
