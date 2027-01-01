@@ -647,6 +647,14 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 .seller-item .mini-emoji img{width:48px;height:48px;object-fit:cover;border-radius:10px;display:block}
 #itemPhotoFile{width:100%;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--paper);font-size:12px}
 
+/* Customer multi-shop order tracking */
+.customer-order-card{border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;background:var(--paper);box-shadow:var(--shadow)}
+.customer-order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.customer-order-head>div{display:grid;gap:4px}.customer-order-head b{font:850 14px Manrope,sans-serif}.customer-order-head small{font-size:10px;color:var(--muted)}.customer-order-head strong{font:850 16px Manrope,sans-serif}
+.customer-order-status{display:inline-flex;margin:10px 0;padding:6px 9px;border-radius:20px;background:#eef4ff;color:#174b87;font-size:10px;font-weight:850}
+.customer-shop-tracking{display:grid;gap:8px}.customer-shop-track{padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.customer-shop-track-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.customer-shop-track-head b{font-size:12px}.customer-shop-track-head span{font-size:10px;color:#236b51;font-weight:850;text-align:right}
+.customer-shop-item{padding:4px 0;font-size:11px;color:var(--muted)}.customer-order-actions{display:flex;justify-content:flex-end;margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -940,14 +948,19 @@ async function placeOrder(){
  finally{$('createOrderButton').disabled=false;$('createOrderButton').textContent='Create order · payment setup pending'}
 }
 function renderOrders(){
+ const labels={pending_payment:'Awaiting payment · not paid',paid:'Paid · awaiting shop updates',accepted:'Accepted by shop',preparing:'Preparing',ready:'Ready',out_for_delivery:'Out for delivery',completed:'Completed',cancelled:'Cancelled',payment_failed:'Payment failed',refunded:'Refunded'};
  $('ordersList').innerHTML=orders.length?orders.map(o=>{
-  const safeId=escapeHtml(o.id);
-  const statusLabels={pending_payment:'Awaiting payment · not paid',paid:'Paid · awaiting shop',accepted:'Accepted by shop',preparing:'Preparing',ready:'Ready',out_for_delivery:'Out for delivery',completed:'Completed',cancelled:'Cancelled',payment_failed:'Payment failed',refunded:'Refunded'};
-  const safeStatus=escapeHtml(statusLabels[o.status]||o.status);
-  const names=(Array.isArray(o.items)?o.items:[]).map(i=>escapeHtml(i.name)).join(', ');
+  const safeId=escapeHtml(o.id),safeStatus=escapeHtml(labels[o.status]||o.status);
   const remaining=600000-(Date.now()-Number(o.createdAt||0));
   const cancelButton=o.status==='pending_payment'&&remaining>0?'<button class="smallbtn danger" data-cancel-order="'+safeId+'">Cancel · '+Math.ceil(remaining/60000)+' min left</button>':o.status==='pending_payment'?'<span class="meta">Cancellation window ended</span>':'';
-  return '<div class="order-line"><div><b>'+safeId+'</b><div class="meta">'+names+' · ₹'+Number(o.total||0).toLocaleString('en-IN')+'</div><small>'+safeStatus+'</small></div>'+cancelButton+'</div>';
+  const groups=(o.shopGroups||[]);
+  const shopTracking=groups.length?groups.map(g=>{
+   const status=g.fulfilmentStatus||'pending';
+   const statusText=status==='pending'?'Waiting for seller update':status==='paid'?'Paid · awaiting acceptance':labels[status]||status;
+   const lines=g.items.map(i=>'<div class="customer-shop-item"><span>'+escapeHtml(i.name)+' × '+Number(i.quantity||1)+'</span></div>').join('');
+   return '<section class="customer-shop-track"><div class="customer-shop-track-head"><b>🏪 '+escapeHtml(g.shopName||'Local shop')+'</b><span>'+escapeHtml(statusText)+'</span></div>'+lines+'</section>';
+  }).join(''):'<div class="customer-shop-track"><span class="meta">Shop-by-shop tracking will appear when fulfilment tracking is enabled.</span></div>';
+  return '<article class="customer-order-card"><div class="customer-order-head"><div><b>'+safeId+'</b><small>'+new Date(o.createdAt).toLocaleString('en-IN')+'</small></div><strong>₹'+Number(o.total||0).toLocaleString('en-IN')+'</strong></div><div class="customer-order-status">'+safeStatus+'</div><div class="customer-shop-tracking">'+shopTracking+'</div><div class="customer-order-actions">'+cancelButton+'</div></article>';
  }).join(''):'No orders yet.';
 }
 async function cancelOrder(orderNumber){
@@ -1262,9 +1275,23 @@ async function customerAccountVerifyOtp(){const phone=customerPendingPhone||norm
 async function customerAccountResendOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerAccountPhone').value);if(!phone){$('customerAccountAuthMessage').textContent='Enter a valid phone number first.';return}const {error}=await uniteNagaDb.auth.resend({type:'signup',phone});$('customerAccountAuthMessage').textContent=error?formatUnitePhoneAuthError(error):'A new verification code has been requested. Check your SMS messages.'}
 async function loadCustomerOrders(){
  if(!signedInUser)return;
- const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_id,product_name,quantity)').order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_id,shop_id,product_name,quantity,shops(name))').order('created_at',{ascending:false}).limit(50);
  if(error){toast('Could not load order history: '+error.message);return}
- orders=(data||[]).map(o=>({id:o.order_number,dbId:o.id,total:o.total_inr,status:o.status,createdAt:new Date(o.created_at).getTime(),items:(o.order_items||[]).map(i=>({name:i.product_name+' · '+productDisplayCode(i.product_id)+' × '+i.quantity}))}));
+ const rows=data||[],ids=rows.map(o=>o.id);
+ let fulfilmentMap=new Map();
+ if(ids.length){
+  const {data:fulfilments,error:fulfilmentError}=await uniteNagaDb.from('order_shop_fulfillments').select('order_id,shop_id,status').in('order_id',ids);
+  if(!fulfilmentError)fulfilmentMap=new Map((fulfilments||[]).map(x=>[x.order_id+'|'+x.shop_id,x.status]));
+ }
+ orders=rows.map(o=>{
+  const groups=new Map();
+  (o.order_items||[]).forEach(i=>{
+   const key=String(i.shop_id||'unknown');
+   if(!groups.has(key))groups.set(key,{shopId:i.shop_id,shopName:i.shops?.name||'Local shop',fulfilmentStatus:fulfilmentMap.get(o.id+'|'+key)||null,items:[]});
+   groups.get(key).items.push({name:i.product_name,productCode:productDisplayCode(i.product_id),quantity:i.quantity});
+  });
+  return {id:o.order_number,dbId:o.id,total:o.total_inr,status:o.status,paymentStatus:o.payment_status,createdAt:new Date(o.created_at).getTime(),shopGroups:Array.from(groups.values())};
+ });
  renderOrders();
 }
 
