@@ -1060,11 +1060,15 @@ async function loadAdminDashboard(){
  if(lastRefresh)lastRefresh.textContent='Last refreshed: '+new Date().toLocaleString('en-IN')+' · '+(sellerResult.error||orderResult.error?'Some records could not be loaded':'Live database snapshot');
 }
 async function adminSetSeller(userId,status){
- const {error}=await uniteNagaDb.from('seller_accounts').update({status,updated_at:new Date().toISOString()}).eq('user_id',userId);
+ const allowedStatuses=['approved','rejected','suspended'];
+ if(!userId||!allowedStatuses.includes(status)){toast('Invalid seller status action');return}
+ const labels={approved:'approve',rejected:'reject',suspended:'suspend'};
+ if(!confirm('Are you sure you want to '+labels[status]+' this seller account?'))return;
+ const {data,error}=await uniteNagaDb.from('seller_accounts').update({status,updated_at:new Date().toISOString()}).eq('user_id',userId).select('user_id').maybeSingle();
  if(error){toast('Admin update failed: '+error.message);return}
- toast('Seller status updated');await loadAdminDashboard();
+ if(!data){toast('No seller record was changed. Refresh and check your admin access.');await loadAdminDashboard();return}
+ toast('Seller account '+labels[status]+'d successfully');await loadAdminDashboard();
 }
-
 
 let welcomeIntent='customer',welcomeMethod='email',welcomeDismissed=false,welcomeReady=false;
 function openWelcomeAuth(intent){welcomeIntent=intent||'customer';$('welcomeAuth').classList.add('open');$('welcomeAuth').setAttribute('aria-hidden','false');setWelcomeIntent(welcomeIntent)}
