@@ -734,7 +734,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
       <button type="button" data-admin-section="audit" onclick="adminShowSection('audit')">Audit log</button>
     </nav>
     <div class="admin-section active" id="adminSectionOverview">
-      <div class="admin-welcome"><div><b>Marketplace overview</b><p>Live operational information available through the current secure database policies.</p></div><span>● Connected session</span></div><div class="admin-overview-grid admin-live-metrics"><article><small>SELLER ACCOUNTS</small><b id="adminSellerCount">—</b><span id="adminSellerBreakdown">Loading seller records</span></article><article><small>RECENT ORDERS</small><b id="adminOrderCount">—</b><span id="adminOrderBreakdown">Loading recent orders</span></article></div><p class="meta" id="adminLastRefresh" aria-live="polite">Waiting for secure data…</p>
+      <div class="admin-welcome"><div><b>Marketplace overview</b><p>Live operational information available through the current secure database policies.</p></div><span>● Connected session</span></div><div class="admin-overview-grid admin-live-metrics"><article><small>SELLER ACCOUNTS</small><b id="adminSellerCount">—</b><span id="adminSellerBreakdown">Loading seller records</span></article><article><small>RECENT ORDERS</small><b id="adminOrderCount">—</b><span id="adminOrderBreakdown">Loading recent orders</span></article><article><small>REGISTERED SHOPS</small><b id="adminShopCount">—</b><span id="adminShopBreakdown">Loading shop records</span></article></div><div class="admin-welcome"><div><b>Access and security status</b><p id="adminAccessStatus">Checking current database permissions…</p></div><span id="adminAccessBadge">● Checking</span></div><p class="meta" id="adminLastRefresh" aria-live="polite">Waiting for secure data…</p>
       <div class="admin-overview-grid"><article><small>SELLER APPLICATIONS</small><b>Review queue</b><span>Approve or suspend business accounts</span><button type="button" onclick="adminShowSection('sellers')">Manage sellers ↗</button></article><article><small>MARKETPLACE ORDERS</small><b>Recent activity</b><span>Review order and payment status</span><button type="button" onclick="adminShowSection('orders')">View orders ↗</button></article></div>
       <div class="section-head"><div><h3>Recent orders</h3><p>Read-only order and payment overview.</p></div></div><div id="adminOrdersList"><p class="note">Loading orders…</p></div>
     </div>
@@ -1039,26 +1039,34 @@ function adminShowSection(name){
  document.querySelectorAll('#adminPanel [data-admin-section]').forEach(button=>{const active=button.dataset.adminSection===name;button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false')});
 }
 async function loadAdminDashboard(){
- const sellerTarget=$('adminSellerList'),orderTarget=$('adminOrdersList');
- if(sellerTarget)sellerTarget.textContent='Loading seller applications…';
- if(orderTarget)orderTarget.textContent='Loading recent orders…';
- const [sellerResult,orderResult]=await Promise.all([
+ const sellerTarget=$('adminSellerList'),orderTarget=$('adminOrdersList'),orderMirror=$('adminOrdersListMirror');
+ [sellerTarget,orderTarget].filter(Boolean).forEach(el=>el.textContent='Loading secure database records…');
+ const [sellerResult,orderResult,shopResult]=await Promise.all([
   uniteNagaDb.from('seller_accounts').select('user_id,display_name,contact_phone,status,created_at').order('created_at',{ascending:false}).limit(50),
-  uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at').order('created_at',{ascending:false}).limit(30)
+  uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at').order('created_at',{ascending:false}).limit(30),
+  uniteNagaDb.from('shops').select('id,name,is_active,created_at').order('created_at',{ascending:false}).limit(100)
  ]);
- const sellers=sellerResult.data||[],ordersData=orderResult.data||[];
- if(sellerResult.error){if(sellerTarget)sellerTarget.textContent='Seller records unavailable: '+sellerResult.error.message}
+ const sellers=sellerResult.data||[],ordersData=orderResult.data||[],shopRows=shopResult.data||[];
+ if(sellerResult.error){if(sellerTarget)sellerTarget.textContent='Seller records unavailable. Check admin role and seller_accounts RLS.'}
  else if(sellerTarget){
-  sellerTarget.innerHTML=sellers.map(x=>'<div class="order-line"><div><b>'+escapeHtml(x.display_name)+'</b><div class="meta">'+escapeHtml(x.contact_phone||'No phone')+' · '+escapeHtml(x.status)+'</div></div><div class="actions">'+(x.status==='pending'?'<button class="smallbtn good" onclick="adminSetSeller(\''+x.user_id+'\',\'approved\')">Approve</button><button class="smallbtn danger" onclick="adminSetSeller(\''+x.user_id+'\',\'rejected\')">Reject</button>':x.status==='approved'?'<button class="smallbtn danger" onclick="adminSetSeller(\''+x.user_id+'\',\'suspended\')">Suspend</button>':'<button class="smallbtn good" onclick="adminSetSeller(\''+x.user_id+'\',\'approved\')">Approve</button>')+'</div></div>').join('')||'<p class="note">No seller applications yet.</p>';
+  sellerTarget.innerHTML=sellers.map(x=>'<div class="order-line"><div><b>'+escapeHtml(x.display_name)+'</b><div class="meta">'+escapeHtml(x.contact_phone||'No phone')+' · '+escapeHtml(x.status)+' · '+new Date(x.created_at).toLocaleDateString('en-IN')+'</div></div><div class="actions">'+(x.status==='pending'?'<button class="smallbtn good" onclick="adminSetSeller(\''+x.user_id+'\',\'approved\')">Approve</button><button class="smallbtn danger" onclick="adminSetSeller(\''+x.user_id+'\',\'rejected\')">Reject</button>':x.status==='approved'?'<button class="smallbtn danger" onclick="adminSetSeller(\''+x.user_id+'\',\'suspended\')">Suspend</button>':'<button class="smallbtn good" onclick="adminSetSeller(\''+x.user_id+'\',\'approved\')">Approve</button>')+'</div></div>').join('')||'<div class="admin-placeholder"><b>No seller applications yet</b><p>New business applications will appear here after a seller submits the registration form.</p></div>';
  }
- if(orderResult.error){if(orderTarget)orderTarget.textContent='Order records unavailable: '+orderResult.error.message}
- else if(orderTarget){orderTarget.innerHTML=ordersData.map(o=>'<div class="order-line"><div><b>'+escapeHtml(o.order_number)+'</b><div class="meta">₹'+Number(o.total_inr).toLocaleString('en-IN')+' · '+escapeHtml(o.payment_status)+'</div></div><small>'+escapeHtml(o.status)+'</small></div>').join('')||'<p class="note">No customer orders yet.</p>'}
- const sellerCount=$('adminSellerCount'),sellerBreakdown=$('adminSellerBreakdown'),orderCount=$('adminOrderCount'),orderBreakdown=$('adminOrderBreakdown'),lastRefresh=$('adminLastRefresh');
+ const orderMarkup=ordersData.map(o=>'<div class="order-line"><div><b>'+escapeHtml(o.order_number)+'</b><div class="meta">₹'+Number(o.total_inr).toLocaleString('en-IN')+' · Payment: '+escapeHtml(o.payment_status)+'</div><div class="meta">'+new Date(o.created_at).toLocaleString('en-IN')+'</div></div><div><b>'+escapeHtml(o.status.replaceAll('_',' '))+'</b></div></div>').join('')||'<div class="admin-placeholder"><b>No orders recorded yet</b><p>Customer orders will appear here after the first successful order creation. This panel is read-only.</p></div>';
+ if(orderResult.error){if(orderTarget)orderTarget.textContent='Order records unavailable. Check admin role and orders RLS.';if(orderMirror)orderMirror.textContent='Order records unavailable.'}
+ else {if(orderTarget)orderTarget.innerHTML=orderMarkup;if(orderMirror)orderMirror.innerHTML=orderMarkup}
+ if(shopResult.error){const el=$('adminShopBreakdown');if(el)el.textContent='Shop records unavailable'}
+ else if($('adminShopBreakdown'))$('adminShopBreakdown').textContent=shopRows.filter(s=>s.is_active).length+' active · '+(shopRows.length-shopRows.filter(s=>s.is_active).length)+' inactive in latest 100';
+ const sellerCount=$('adminSellerCount'),sellerBreakdown=$('adminSellerBreakdown'),orderCount=$('adminOrderCount'),orderBreakdown=$('adminOrderBreakdown'),shopCount=$('adminShopCount'),lastRefresh=$('adminLastRefresh');
  if(sellerCount)sellerCount.textContent=sellerResult.error?'Unavailable':String(sellers.length)+(sellers.length===50?'+':'');
  if(sellerBreakdown&&!sellerResult.error)sellerBreakdown.textContent=sellers.filter(x=>x.status==='pending').length+' pending · '+sellers.filter(x=>x.status==='approved').length+' approved in latest 50';
  if(orderCount)orderCount.textContent=orderResult.error?'Unavailable':String(ordersData.length)+(ordersData.length===30?'+':'');
  if(orderBreakdown&&!orderResult.error)orderBreakdown.textContent=ordersData.filter(x=>x.status==='completed').length+' completed · '+ordersData.filter(x=>x.status==='cancelled').length+' cancelled in latest 30';
- if(lastRefresh)lastRefresh.textContent='Last refreshed: '+new Date().toLocaleString('en-IN')+' · '+(sellerResult.error||orderResult.error?'Some records could not be loaded':'Live database snapshot');
+ if(shopCount)shopCount.textContent=shopResult.error?'Unavailable':String(shopRows.length)+(shopRows.length===100?'+':'');
+ const failures=[sellerResult.error,orderResult.error,shopResult.error].filter(Boolean).length;
+ const accessStatus=$('adminAccessStatus'),accessBadge=$('adminAccessBadge');
+ if(accessStatus)accessStatus.textContent=failures?'Some permitted data reads failed. Sensitive sections remain disabled until backend authorization and audit logging are implemented.':'Seller, order and shop read endpoints responded. Customer directory, product moderation, membership controls and audit history are not enabled yet.';
+ if(accessBadge){accessBadge.textContent=failures?'● Limited access':'● Core reads connected';accessBadge.style.color=failures?'#9a5b16':'#287a55'}
+ if(lastRefresh)lastRefresh.textContent='Last refreshed: '+new Date().toLocaleString('en-IN')+' · '+(failures?failures+' data source(s) unavailable':'Live database snapshot · '+(sellers.length+ordersData.length+shopRows.length)+' records returned');
 }
 async function adminSetSeller(userId,status){
  const allowedStatuses=['approved','rejected','suspended'];
