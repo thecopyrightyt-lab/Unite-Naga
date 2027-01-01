@@ -627,6 +627,20 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 .bottom-nav button.ai .nav-ico{color:#fff;font-size:21px}.bottom-nav button.ai span:last-child{font-size:10px;font-weight:950;letter-spacing:-.2px}
 .angh-status{background:#e5f3ff;color:#075b9a;border:1px solid #b8dcfa;font-size:10px}
 @media(max-width:700px){.welcome-auth-card{padding:21px 18px;border-radius:22px}.angh-home-card{margin:12px 0 17px;padding:15px 14px}.angh-home-copy b{font-size:17px}.angh-home-copy span{font-size:11px;max-width:230px}.angh-home-action{font-size:11px;padding:10px}.bottom-nav button.ai{margin:3px 2px;padding:5px 2px}}
+/* Seller order fulfilment workspace */
+.seller-orders{margin:20px 0;padding:22px;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);color:var(--ink)}
+.seller-orders-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.seller-orders-head h3{font:850 22px Manrope,sans-serif;margin:5px 0}.seller-orders-head p{margin:0}
+.seller-order-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}.seller-order-stats>div{padding:13px;border:1px solid var(--line);border-radius:13px;background:#f8faff;display:grid;gap:5px}
+.seller-order-stats small{font-size:9px;letter-spacing:.8px;font-weight:900;color:var(--muted)}.seller-order-stats b{font:850 21px Manrope,sans-serif}
+.seller-order-filters{display:flex;gap:7px;overflow:auto;padding:3px 0 13px}.seller-order-filters button{white-space:nowrap;background:#f2f5fa;color:#4b5d78;border:1px solid #e1e7f0;border-radius:20px;padding:8px 12px;font-size:11px;font-weight:850}.seller-order-filters button.active{background:#174b87;color:#fff;border-color:#174b87}
+.seller-order-card{border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0;background:#fff}.seller-order-card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.seller-order-card-top b{font:850 14px Manrope,sans-serif}
+.seller-order-badge{display:inline-flex;padding:6px 9px;border-radius:20px;background:#eef4ff;color:#174b87;font-size:10px;font-weight:900;white-space:nowrap}
+.seller-order-items{margin:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.seller-order-item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:12px}.seller-order-item span{color:var(--muted)}
+.seller-order-meta{display:grid;gap:5px;font-size:11px;color:var(--muted);line-height:1.5;margin:10px 0}.seller-order-progress{display:flex;gap:4px;margin:12px 0}.seller-order-progress i{height:5px;flex:1;border-radius:5px;background:#e5eaf2}.seller-order-progress i.done{background:#2d8b63}
+.seller-order-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}.seller-order-actions button{background:#174b87;color:white;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:850}.seller-order-actions button:disabled{opacity:.5}
+.seller-order-safety{margin:14px 0 0;padding:11px 13px;background:#fff8e9;border-radius:12px;color:#76591d;font-size:11px;line-height:1.5}
+@media(max-width:520px){.seller-orders{padding:14px}.seller-order-stats{gap:7px}.seller-order-stats>div{padding:10px}.seller-order-stats b{font-size:18px}.seller-order-card{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -704,6 +718,13 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
 <div class="membership-rates"><div><small>First shop</small><b>₹199<span>/month</span></b></div><div><small>Second shop</small><b>₹119<span>/month</span></b></div><div><small>Combined · 2 shops</small><b>₹318<span>/month</span></b></div></div>
 <form id="shopForm" class="shop-create"><div class="field"><label>New shop name</label><input id="newShopName" required maxlength="60" placeholder="e.g. Dimapur Fresh Market"></div><div class="field"><label>Shop category</label><select id="newShopCategory"><option>Food & Restaurants</option><option>Fashion & Clothing</option><option>Fresh & Vegetables</option><option>Groceries</option><option>Electronics</option><option>Other</option></select></div><button class="primary" type="submit">＋ Register another shop</button></form>
 <div class="shop-list" id="shopList"></div><div class="membership-gate" id="membershipGate" role="status"><b>Membership required to start selling</b><p id="membershipGateText">Select a shop to view its membership status. Product listing unlocks only after the shop membership is active.</p><span>Membership checkout is being integrated. Payments are not accepted here yet. Never send membership fees to a personal account.</span></div><p class="note">Each shop has a separate monthly membership. An expired membership pauses that shop only.</p></section>
+<section class="seller-orders" id="sellerOrdersSection" style="display:none" aria-labelledby="sellerOrdersTitle">
+ <div class="seller-orders-head"><div><span class="eyebrow" style="color:var(--green)">ORDER FULFILMENT</span><h3 id="sellerOrdersTitle">Shop orders</h3><p class="meta">Only orders containing products from your selected shop appear here.</p></div><button class="smallbtn" type="button" onclick="loadSellerOrders()">↻ Refresh</button></div>
+ <div class="seller-order-stats" id="sellerOrderStats"><div><small>NEW / PAID</small><b>—</b></div><div><small>IN PROGRESS</small><b>—</b></div><div><small>COMPLETED</small><b>—</b></div></div>
+ <div class="seller-order-filters" id="sellerOrderFilters"><button type="button" class="active" data-seller-order-filter="all">All orders</button><button type="button" data-seller-order-filter="new">New</button><button type="button" data-seller-order-filter="progress">In progress</button><button type="button" data-seller-order-filter="completed">Completed</button></div>
+ <div id="sellerOrdersList" aria-live="polite"><p class="note">Select a shop to load its orders.</p></div>
+ <p class="seller-order-safety">Order progress is tracked separately for each shop. Payment, refunds and customer cancellation remain controlled by secure server-side processes.</p>
+</section>
 <div class="seller-grid" id="sellerInventorySection" style="display:none">
       <div class="formbox">
         <h3 id="formTitle">Add a product</h3>
@@ -828,7 +849,7 @@ function renderShops(){
  }).join('')||'<p class="note">No shops registered yet. Register your first shop to continue.</p>';
  updateMembershipGate();
 }
-function selectShop(id){activeShopId=id;renderShops();const shop=shops.find(x=>x.id===id);if(shop)$('itemShop').value=shop.name;renderInventory();toast(hasActiveMembership(id)?'Selected '+shop.name:'Membership required before selling')}
+function selectShop(id){activeShopId=id;renderShops();const shop=shops.find(x=>x.id===id);if(shop)$('itemShop').value=shop.name;renderInventory();loadSellerOrders();toast(hasActiveMembership(id)?'Selected '+shop.name:'Membership required before selling')}
 async function registerShop(event){
  event.preventDefault();
  if(!signedInUser||sellerRecord?.status!=='approved'){toast('Sign in with an approved seller account first');return}
@@ -836,7 +857,7 @@ async function registerShop(event){
  if(shops.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('A shop with this name already exists');return}
  const {data,error}=await uniteNagaDb.from('shops').insert({owner_id:signedInUser.id,name,category:$('newShopCategory').value}).select('id,name,category,is_active').single();
  if(error){toast(error.message||'Could not register shop');return}
- shops.push({...data,status:'pending'});activeShopId=data.id;$('newShopName').value='';renderShops();$('itemShop').value=name;await loadSellerProducts();toast('Shop registered. Choose its membership plan; secure checkout is being prepared.')
+ shops.push({...data,status:'pending'});activeShopId=data.id;$('newShopName').value='';renderShops();$('itemShop').value=name;await loadSellerProducts();await loadSellerOrders();toast('Shop registered. Choose its membership plan; secure checkout is being prepared.')
 }
 
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
@@ -1021,6 +1042,51 @@ async function sendAngh(){
 $('anghOverlay').addEventListener('click',e=>{if(e.target===$('anghOverlay'))closeAngh()});
 
 
+let sellerOrderRows=[],sellerOrderFilter='all',sellerOrderBusy=false;
+const sellerFulfilmentSteps=['paid','accepted','preparing','ready','out_for_delivery','completed'];
+const sellerStatusLabels={paid:'Paid · awaiting acceptance',accepted:'Accepted',preparing:'Preparing',ready:'Ready for pickup',out_for_delivery:'Out for delivery',completed:'Completed'};
+function sellerNextStatus(status){const i=sellerFulfilmentSteps.indexOf(status);return i>=0&&i<sellerFulfilmentSteps.length-1?sellerFulfilmentSteps[i+1]:null}
+function sellerRenderOrderStats(){const rows=sellerOrderRows,paid=rows.filter(x=>x.fulfilmentStatus==='paid').length,done=rows.filter(x=>x.fulfilmentStatus==='completed').length,progress=rows.length-paid-done;$('sellerOrderStats').innerHTML='<div><small>NEW / PAID</small><b>'+paid+'</b></div><div><small>IN PROGRESS</small><b>'+progress+'</b></div><div><small>COMPLETED</small><b>'+done+'</b></div>'}
+function setSellerOrderFilter(filter){sellerOrderFilter=filter;document.querySelectorAll('[data-seller-order-filter]').forEach(b=>b.classList.toggle('active',b.dataset.sellerOrderFilter===filter));renderSellerOrders()}
+function renderSellerOrders(){
+ const target=$('sellerOrdersList');if(!target)return;sellerRenderOrderStats();
+ const filtered=sellerOrderRows.filter(o=>sellerOrderFilter==='all'||(sellerOrderFilter==='new'&&o.fulfilmentStatus==='paid')||(sellerOrderFilter==='progress'&&!['paid','completed'].includes(o.fulfilmentStatus))||(sellerOrderFilter==='completed'&&o.fulfilmentStatus==='completed'));
+ if(!filtered.length){target.innerHTML='<div class="admin-placeholder"><b>No '+(sellerOrderFilter==='all'?'orders':sellerOrderFilter+' orders')+' for this shop</b><p>Paid customer orders containing your shop products will appear here. Orders are kept separate by shop, even when customers check out from multiple shops together.</p></div>';return}
+ target.innerHTML=filtered.map(o=>{
+  const step=sellerFulfilmentSteps.indexOf(o.fulfilmentStatus),next=sellerNextStatus(o.fulfilmentStatus);
+  const progress=sellerFulfilmentSteps.slice(1).map((_,i)=>'<i class="'+(i+1<=step?'done':'')+'"></i>').join('');
+  const lines=o.items.map(it=>'<div class="seller-order-item"><div><b>'+escapeHtml(it.product_name)+'</b><br><span>Qty '+it.quantity+' × ₹'+Number(it.unit_price_inr).toLocaleString('en-IN')+'</span></div><b>₹'+Number(it.line_total_inr).toLocaleString('en-IN')+'</b></div>').join('');
+  const meta=[o.delivery_address?'Delivery: '+o.delivery_address:'Delivery address is not available',o.customer_note?'Customer note: '+o.customer_note:'',o.payment_status==='captured'?'Payment captured':'Payment: '+o.payment_status].filter(Boolean).map(escapeHtml).join('<br>');
+  const action=next?'<button type="button" onclick="sellerAdvanceOrder(\''+o.id+'\')">'+({accepted:'Accept order',preparing:'Start preparing',ready:'Mark ready',out_for_delivery:'Dispatch order',completed:'Mark completed'}[next])+' →</button>':'<span class="meta">Fulfilment complete</span>';
+  return '<article class="seller-order-card"><div class="seller-order-card-top"><div><b>'+escapeHtml(o.order_number)+'</b><div class="meta">'+new Date(o.created_at).toLocaleString('en-IN')+'</div></div><span class="seller-order-badge">'+escapeHtml(sellerStatusLabels[o.fulfilmentStatus]||o.fulfilmentStatus)+'</span></div><div class="seller-order-items">'+lines+'</div><div class="seller-order-card-top"><span class="meta">Your shop subtotal</span><b>₹'+Number(o.shopTotal).toLocaleString('en-IN')+'</b></div><div class="seller-order-meta">'+meta+'</div><div class="seller-order-progress" aria-label="Fulfilment progress">'+progress+'</div><div class="seller-order-actions">'+action+'</div></article>';
+ }).join('');
+}
+async function loadSellerOrders(){
+ const section=$('sellerOrdersSection');if(!section)return;
+ if(!signedInUser||!activeShopId){section.style.display='none';sellerOrderRows=[];return}
+ section.style.display='block';const target=$('sellerOrdersList');target.innerHTML='<p class="note">Loading secure shop orders…</p>';
+ const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,created_at,delivery_address,customer_note,order_items!inner(id,shop_id,product_name,quantity,unit_price_inr,line_total_inr)').eq('order_items.shop_id',activeShopId).order('created_at',{ascending:false}).limit(50);
+ if(error){sellerOrderRows=[];target.innerHTML='<div class="admin-placeholder"><b>Could not load shop orders</b><p>'+escapeHtml(error.message||'Apply the seller fulfilment migration if order tracking is not yet installed.')+' No order or payment data has been changed.</p></div>';sellerRenderOrderStats();return}
+ const rows=data||[];if(!rows.length){sellerOrderRows=[];renderSellerOrders();return}
+ const ids=rows.map(o=>o.id);
+ const {data:fulfilments,error:fulfilmentError}=await uniteNagaDb.from('order_shop_fulfillments').select('order_id,shop_id,status').eq('shop_id',activeShopId).in('order_id',ids);
+ if(fulfilmentError){sellerOrderRows=[];target.innerHTML='<div class="admin-placeholder"><b>Fulfilment tracking is not installed yet</b><p>Apply the additive seller fulfilment migration to enable per-shop order status tracking. Existing orders remain unchanged.</p></div>';sellerRenderOrderStats();return}
+ const map=new Map((fulfilments||[]).map(x=>[x.order_id,x.status]));
+ sellerOrderRows=rows.map(o=>{const ownItems=(o.order_items||[]).filter(i=>i.shop_id===activeShopId);return {...o,items:ownItems,shopTotal:ownItems.reduce((n,i)=>n+Number(i.line_total_inr||0),0),fulfilmentStatus:map.get(o.id)||(o.payment_status==='captured'?'paid':'awaiting_payment')}}).filter(o=>o.items.length);
+ renderSellerOrders();
+}
+async function sellerAdvanceOrder(orderId){
+ if(sellerOrderBusy)return;const order=sellerOrderRows.find(o=>o.id===orderId);if(!order||!activeShopId)return;
+ const next=sellerNextStatus(order.fulfilmentStatus);if(!next)return;
+ const labels={accepted:'Accept this order for your shop?',preparing:'Start preparing this order?',ready:'Mark this order ready for pickup?',out_for_delivery:'Mark this order as out for delivery?',completed:'Confirm this shop order is completed?'};
+ if(!confirm(labels[next]+' This updates only your shop’s fulfilment status.'))return;
+ sellerOrderBusy=true;renderSellerOrders();
+ try{const {data,error}=await uniteNagaDb.rpc('seller_update_order_fulfillment',{p_order_id:orderId,p_shop_id:activeShopId,p_next_status:next});if(error)throw error;const result=Array.isArray(data)?data[0]:data;if(!result?.status)throw new Error('The server did not confirm the order status update.');toast('Order updated: '+(sellerStatusLabels[result.status]||result.status));await loadSellerOrders()}
+ catch(error){toast(error.message||'Could not update this order.');await loadSellerOrders()}
+ finally{sellerOrderBusy=false}
+}
+$('sellerOrderFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-seller-order-filter]');if(b)setSellerOrderFilter(b.dataset.sellerOrderFilter)});
+
 async function loadSellerProducts(){
  if(!signedInUser||!shops.length){items=[];renderInventory();renderProducts();return}
  const ids=shops.map(x=>x.id);
@@ -1189,7 +1255,7 @@ async function refreshSellerBackend(){
     if(membershipError)throw membershipError;
     shops=shops.map(shop=>{const m=(memberships||[]).find(x=>x.shop_id===shop.id&&x.status==='active'&&x.current_period_end&&new Date(x.current_period_end)>new Date());return {...shop,status:m&&shop.is_active?'active':m?'activation_pending':shop.is_active?'paused':'pending',membership:m||null}});
   }
-  activeShopId=shops.find(x=>x.status==='active')?.id||shops[0]?.id||null;renderShops();await loadSellerProducts();
+  activeShopId=shops.find(x=>x.status==='active')?.id||shops[0]?.id||null;renderShops();await loadSellerProducts();await loadSellerOrders();
  }catch(error){$('sellerAuthMessage').textContent=error.message||'Could not connect to the seller database.';show('sellerSignedOut',true);show('sellerApplicationBox',false);show('sellerPendingBox',false);show('sellerApprovedBox',false)}
 }
 async function sellerPhoneSignIn(){const phone=normalizeUnitePhone($('sellerAuthPhone').value),password=$('sellerAuthPassword').value;if(!phone||!password){$('sellerAuthMessage').textContent='Enter a valid phone number and your app password.';return}const {data,error}=await uniteNagaDb.auth.signInWithPassword({phone,password});if(error){$('sellerAuthMessage').textContent=formatUnitePhoneAuthError(error);return}signedInUser=data.user;await refreshSellerBackend()}
