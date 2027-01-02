@@ -38,7 +38,7 @@ body{background:#f4f7ff;color:#14213d;padding-bottom:86px}.topbar{background:lin
 .welcome-auth-mark{width:48px;height:48px;display:block;object-fit:cover;border-radius:15px;padding:0;background:transparent!important;box-shadow:0 7px 18px #0004}
 @media(max-width:520px){.account-profile-logo{width:50px;height:50px;flex-basis:50px;border-radius:15px}.account-identity{gap:11px}}
 
-</style><style>
+.seller-order-history{margin:12px 0;padding:11px 13px;background:#f7f9fd;border:1px solid #e3eaf5;border-radius:12px}.seller-order-history summary{cursor:pointer;color:#174b91;font-size:12px;font-weight:850}.seller-order-history ol{margin:10px 0 0;padding-left:20px}.seller-order-history li{padding:5px 0;color:#34445f;font-size:12px}.seller-order-history li span{display:block;color:#748198;font-size:11px;margin-top:2px}.seller-order-history-empty{font-size:11px;color:#7b879b;margin:10px 0}</style><style>
 .page-tabs{display:flex;gap:8px;overflow:auto;padding:13px 0 4px;position:sticky;top:76px;background:var(--cream);z-index:5}
 .page-tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 15px;font-weight:800;color:var(--muted)}
 .page-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -862,8 +862,10 @@ function renderShops(){
   const state=shop.status==='active'?'● Active · selling enabled':shop.status==='paused'?'⏸ Expired / inactive':shop.status==='activation_pending'?'◷ Payment recorded · activation pending':'🔒 Membership required';
   const end=shop.membership?.current_period_end?new Date(shop.membership.current_period_end):null;
   const endText=end&&!Number.isNaN(end.getTime())?'Period ends '+end.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'No active billing period';
-  const paid=shop.membership?.amount_inr?'Last recorded plan: ₹'+Number(shop.membership.amount_inr).toLocaleString('en-IN'):'';
-  const detail=[paid,endText].filter(Boolean).join(' · ');
+  const paid=shop.membership?.amount_inr?'Plan: ₹'+Number(shop.membership.amount_inr).toLocaleString('en-IN')+(shop.membership.billing_interval==='yearly'?' / year':' / month'):'';
+  const start=shop.membership?.current_period_start?new Date(shop.membership.current_period_start):null;
+  const startText=start&&!Number.isNaN(start.getTime())?'Period started '+start.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+  const detail=[paid,startText,endText,'Membership record: '+(shop.membership?.status||'not created')].filter(Boolean).join(' · ');
   return '<article class="shop-row '+(activeShopId===shop.id?'chosen':'')+'"><div class="shop-avatar">🏪</div><div class="shop-details"><b>'+escapeHtml(shop.name)+'</b><small>'+escapeHtml(shop.category)+' · '+(index===0?'First shop':index===1?'Second shop':'Additional shop')+'</small><span class="membership-state">'+state+'</span>'+(detail?'<span class="membership-detail">'+escapeHtml(detail)+'</span>':'')+'</div><div class="shop-price"><b>'+priceText+'</b><small>'+priceSub+'</small></div><button class="smallbtn" type="button" onclick="selectShop(\''+shop.id+'\')">'+(activeShopId===shop.id?'Selected':'Manage')+'</button></article>';
  }).join('')||'<p class="note">No shops registered yet. Register your first shop to continue.</p>';
  updateMembershipGate();
@@ -1147,7 +1149,8 @@ function renderSellerOrders(){
   const lines=o.items.map(it=>'<div class="seller-order-item"><div><b>'+escapeHtml(it.product_name)+'</b><br><span>Product ID: '+escapeHtml(it.product_code||'—')+' · Qty '+it.quantity+' × ₹'+Number(it.unit_price_inr).toLocaleString('en-IN')+'</span></div><b>₹'+Number(it.line_total_inr).toLocaleString('en-IN')+'</b></div>').join('');
   const hasDeliveryPin=Number.isFinite(Number(o.delivery_latitude))&&Number.isFinite(Number(o.delivery_longitude))&&o.delivery_latitude!==null&&o.delivery_longitude!==null&&Math.abs(Number(o.delivery_latitude))<=90&&Math.abs(Number(o.delivery_longitude))<=180;\n  const deliveryPin=hasDeliveryPin?'<a class="seller-delivery-pin" href="https://www.google.com/maps?q='+encodeURIComponent(Number(o.delivery_latitude)+','+Number(o.delivery_longitude))+'" target="_blank" rel="noopener noreferrer">📍 Open customer delivery pin in Maps</a>':'';\n  const meta=[o.delivery_address?'Delivery: '+o.delivery_address:'Delivery address is not available',o.customer_note?'Customer note: '+o.customer_note:'',o.payment_status==='captured'?'Payment captured':'Payment: '+o.payment_status].filter(Boolean).map(escapeHtml).join('<br>')+(deliveryPin?'<br>'+deliveryPin:'');
   const action=next?'<button type="button" onclick="sellerAdvanceOrder(\''+o.id+'\')">'+({accepted:'Accept order',preparing:'Start preparing',ready:'Mark ready',out_for_delivery:'Dispatch order',completed:'Mark completed'}[next])+' →</button>':'<span class="meta">Fulfilment complete</span>';
-  return '<article class="seller-order-card"><div class="seller-order-card-top"><div><b>'+escapeHtml(o.order_number)+'</b><div class="meta">'+new Date(o.created_at).toLocaleString('en-IN')+'</div></div><span class="seller-order-badge">'+escapeHtml(sellerStatusLabels[o.fulfilmentStatus]||o.fulfilmentStatus)+'</span></div><div class="seller-order-items">'+lines+'</div><div class="seller-order-card-top"><span class="meta">Your shop subtotal</span><b>₹'+Number(o.shopTotal).toLocaleString('en-IN')+'</b></div><div class="seller-order-meta">'+meta+'</div><div class="seller-order-progress" aria-label="Fulfilment progress">'+progress+'</div><div class="seller-order-actions">'+action+'</div></article>';
+  const history=(o.fulfilmentEvents||[]).length?'<details class="seller-order-history"><summary>Order status history ('+o.fulfilmentEvents.length+')</summary><ol>'+(o.fulfilmentEvents||[]).map(ev=>'<li><b>'+escapeHtml(sellerStatusLabels[ev.to_status]||ev.to_status)+'</b><span>'+(ev.from_status?' from '+escapeHtml(sellerStatusLabels[ev.from_status]||ev.from_status):' · Order received')+' · '+new Date(ev.created_at).toLocaleString('en-IN')+'</span></li>').join('')+'</ol></details>':'<div class="seller-order-history-empty">No status changes have been recorded yet.</div>';
+  return '<article class="seller-order-card"><div class="seller-order-card-top"><div><b>'+escapeHtml(o.order_number)+'</b><div class="meta">'+new Date(o.created_at).toLocaleString('en-IN')+'</div></div><span class="seller-order-badge">'+escapeHtml(sellerStatusLabels[o.fulfilmentStatus]||o.fulfilmentStatus)+'</span></div><div class="seller-order-items">'+lines+'</div><div class="seller-order-card-top"><span class="meta">Your shop subtotal</span><b>₹'+Number(o.shopTotal).toLocaleString('en-IN')+'</b></div><div class="seller-order-meta">'+meta+'</div><div class="seller-order-progress" aria-label="Fulfilment progress">'+progress+'</div>'+history+'<div class="seller-order-actions">'+action+'</div></article>';
  }).join('');
 }
 async function loadSellerOrders(){
@@ -1161,7 +1164,9 @@ async function loadSellerOrders(){
  const {data:fulfilments,error:fulfilmentError}=await uniteNagaDb.from('order_shop_fulfillments').select('order_id,shop_id,status').eq('shop_id',activeShopId).in('order_id',ids);
  if(fulfilmentError){sellerOrderRows=[];target.innerHTML='<div class="admin-placeholder"><b>Fulfilment tracking is not installed yet</b><p>Apply the additive seller fulfilment migration to enable per-shop order status tracking. Existing orders remain unchanged.</p></div>';sellerRenderOrderStats();return}
  const map=new Map((fulfilments||[]).map(x=>[x.order_id,x.status]));
- sellerOrderRows=rows.map(o=>{const ownItems=(o.order_items||[]).filter(i=>i.shop_id===activeShopId);return {...o,items:ownItems,shopTotal:ownItems.reduce((n,i)=>n+Number(i.line_total_inr||0),0),fulfilmentStatus:map.get(o.id)||(o.payment_status==='captured'?'paid':'awaiting_payment')}}).filter(o=>o.items.length);
+ const {data:eventRows,error:eventError}=await uniteNagaDb.from('order_shop_fulfillment_events').select('order_id,from_status,to_status,created_at').eq('shop_id',activeShopId).in('order_id',ids).order('created_at',{ascending:false});
+ const eventMap=new Map();(eventRows||[]).forEach(ev=>{if(!eventMap.has(ev.order_id))eventMap.set(ev.order_id,[]);eventMap.get(ev.order_id).push(ev)});
+ sellerOrderRows=rows.map(o=>{const ownItems=(o.order_items||[]).filter(i=>i.shop_id===activeShopId);return {...o,items:ownItems,shopTotal:ownItems.reduce((n,i)=>n+Number(i.line_total_inr||0),0),fulfilmentStatus:map.get(o.id)||(o.payment_status==='captured'?'paid':'awaiting_payment'),fulfilmentEvents:eventMap.get(o.id)||[],fulfilmentHistoryUnavailable:!!eventError}}).filter(o=>o.items.length);
  renderSellerOrders();
 }
 async function sellerAdvanceOrder(orderId){
@@ -1357,7 +1362,7 @@ async function refreshSellerBackend(){
   shops=shopRows||[];
   if(shops.length){
     const ids=shops.map(x=>x.id);
-    const {data:memberships,error:membershipError}=await uniteNagaDb.from('shop_memberships').select('shop_id,status,current_period_start,current_period_end,amount_inr,created_at,updated_at').in('shop_id',ids).order('updated_at',{ascending:false});
+    const {data:memberships,error:membershipError}=await uniteNagaDb.from('shop_memberships').select('shop_id,status,billing_interval,current_period_start,current_period_end,amount_inr,created_at,updated_at').in('shop_id',ids).order('updated_at',{ascending:false});
     if(membershipError)throw membershipError;
     shops=shops.map(shop=>{
      const m=(memberships||[]).find(x=>x.shop_id===shop.id)||null;
