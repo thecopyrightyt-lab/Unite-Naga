@@ -688,7 +688,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
   <h2 class="account-section-title">Your Account</h2>
   <div class="account-links"><button onclick="showOrders()"><span>▤</span><div><b>Order history</b><small>Track and review your purchases</small></div><i>›</i></button><button onclick="openSettings()"><span>⚙</span><div><b>Account settings</b><small>Sign-in and account preferences</small></div><i>›</i></button><button onclick="setMode('seller')"><span>⌂</span><div><b>Business Account</b><small>Register and manage your business and shops</small></div><i>›</i></button></div>
 </section>
-<section class="orders-card hide" id="ordersPanel"><h2>Your orders</h2><div id="ordersList">No orders yet.</div></section>
+<section class="orders-card hide" id="ordersPanel"><div class="seller-orders-head"><div><h2>Your orders</h2><p class="meta">Track each shop's progress and manage eligible cancellations.</p></div><button class="smallbtn" type="button" onclick="loadCustomerOrders()">↻ Refresh</button></div><div id="ordersList">No orders yet.</div></section>
 <section class="seller-panel" id="sellerPanel">
     <div class="panel-head"><div><h2>Business Account</h2><p class="meta">Manage your business profile, shop memberships and product listings.</p></div><span class="eyebrow" style="color:var(--green)">● DATABASE CONNECTED · SELLER ONBOARDING</span></div>
     <section class="seller-auth-box" id="sellerAuthBox">
@@ -1019,7 +1019,7 @@ function openSellerShop(shopName){
 function closeSellerShop(){$('sellerShopModal').classList.remove('show')}
 function addCart(id){let p=items.find(x=>String(x.id)===String(id));if(!p||!p.visible||!p.available)return;if(p.demo){toast('Sample listing only — ordering is disabled in presentation preview.');return}cart.push({id:p.id,name:p.name,price:p.price});renderCart();toast(p.name+' added to cart')}
 function showCart(){renderCart();$('cartModal').classList.add('show')}
-function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');renderOrders();$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+async function showOrders(){if(mode==='seller'){toast('Switch to Customer mode to view orders');return}$('ordersPanel').classList.remove('hide');$('ordersList').innerHTML='<p class="note">Loading your orders…</p>';$('ordersPanel').scrollIntoView({behavior:'smooth',block:'start'});await loadCustomerOrders()}
 function resetForm(){$('itemForm').reset();$('editId').value='';$('itemEmoji').value='🛍️';if($('itemImage'))$('itemImage').value='';clearProductPhoto();$('formTitle').textContent='Add a new item';$('saveBtn').textContent='＋ Add item';$('cancelEdit').classList.add('hide')}
 let selectedProductPhoto=null,productPhotoPreviewUrl=null;
 function clearProductPhoto(){
@@ -1108,7 +1108,7 @@ function sellerRenderOrderStats(){const rows=sellerOrderRows,paid=rows.filter(x=
 function setSellerOrderFilter(filter){sellerOrderFilter=filter;document.querySelectorAll('[data-seller-order-filter]').forEach(b=>b.classList.toggle('active',b.dataset.sellerOrderFilter===filter));renderSellerOrders()}
 function renderSellerOrders(){
  const target=$('sellerOrdersList');if(!target)return;sellerRenderOrderStats();
- const filtered=sellerOrderRows.filter(o=>sellerOrderFilter==='all'||(sellerOrderFilter==='new'&&o.fulfilmentStatus==='paid')||(sellerOrderFilter==='progress'&&!['paid','completed'].includes(o.fulfilmentStatus))||(sellerOrderFilter==='completed'&&o.fulfilmentStatus==='completed'));
+ const inProgress=['accepted','preparing','ready','out_for_delivery'];const filtered=sellerOrderRows.filter(o=>sellerOrderFilter==='all'||(sellerOrderFilter==='new'&&o.fulfilmentStatus==='paid')||(sellerOrderFilter==='progress'&&inProgress.includes(o.fulfilmentStatus))||(sellerOrderFilter==='completed'&&o.fulfilmentStatus==='completed'));
  if(!filtered.length){target.innerHTML='<div class="admin-placeholder"><b>No '+(sellerOrderFilter==='all'?'orders':sellerOrderFilter+' orders')+' for this shop</b><p>Paid customer orders containing your shop products will appear here. Orders are kept separate by shop, even when customers check out from multiple shops together.</p></div>';return}
  target.innerHTML=filtered.map(o=>{
   const step=sellerFulfilmentSteps.indexOf(o.fulfilmentStatus),next=sellerNextStatus(o.fulfilmentStatus);
@@ -1123,7 +1123,7 @@ async function loadSellerOrders(){
  const section=$('sellerOrdersSection');if(!section)return;
  if(!signedInUser||!activeShopId){section.style.display='none';sellerOrderRows=[];return}
  section.style.display='block';const target=$('sellerOrdersList');target.innerHTML='<p class="note">Loading secure shop orders…</p>';
- const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,created_at,delivery_address,customer_note,order_items!inner(id,shop_id,product_name,quantity,unit_price_inr,line_total_inr)').eq('order_items.shop_id',activeShopId).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,created_at,delivery_address,customer_note,order_items!inner(id,shop_id,product_name,quantity,unit_price_inr,line_total_inr)').eq('payment_status','captured').eq('order_items.shop_id',activeShopId).order('created_at',{ascending:false}).limit(50);
  if(error){sellerOrderRows=[];target.innerHTML='<div class="admin-placeholder"><b>Could not load shop orders</b><p>'+escapeHtml(error.message||'Apply the seller fulfilment migration if order tracking is not yet installed.')+' No order or payment data has been changed.</p></div>';sellerRenderOrderStats();return}
  const rows=data||[];if(!rows.length){sellerOrderRows=[];renderSellerOrders();return}
  const ids=rows.map(o=>o.id);
@@ -1279,9 +1279,10 @@ async function customerAccountPhoneSignup(){const phone=normalizeUnitePhone($('c
 async function customerAccountVerifyOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerAccountPhone').value),token=$('customerAccountOtp').value.trim();if(!phone||!/^\d{6}$/.test(token)){$('customerAccountAuthMessage').textContent='Enter the 6-digit SMS code.';return}const {data,error}=await uniteNagaDb.auth.verifyOtp({phone,token,type:'sms'});if(error){$('customerAccountAuthMessage').textContent=formatUnitePhoneAuthError(error);return}await finishCustomerPhoneAuth(data.user);$('customerAccountAuthMessage').textContent='Phone verified. Your account is ready.'}
 async function customerAccountResendOtp(){const phone=customerPendingPhone||normalizeUnitePhone($('customerAccountPhone').value);if(!phone){$('customerAccountAuthMessage').textContent='Enter a valid phone number first.';return}const {error}=await uniteNagaDb.auth.resend({type:'signup',phone});$('customerAccountAuthMessage').textContent=error?formatUnitePhoneAuthError(error):'A new verification code has been requested. Check your SMS messages.'}
 async function loadCustomerOrders(){
- if(!signedInUser)return;
+ if(!signedInUser){orders=[];$('ordersList').innerHTML='<p class="note">Sign in to view your order history.</p>';return}
+ $('ordersList').innerHTML='<p class="note">Loading your orders…</p>';
  const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_id,shop_id,product_name,quantity,shops(name))').order('created_at',{ascending:false}).limit(50);
- if(error){toast('Could not load order history: '+error.message);return}
+ if(error){$('ordersList').innerHTML='<div class="admin-placeholder"><b>Could not load order history</b><p>'+escapeHtml(error.message||'Please refresh and try again.')+'</p></div>';return}
  const rows=data||[],ids=rows.map(o=>o.id);
  let fulfilmentMap=new Map();
  if(ids.length){
