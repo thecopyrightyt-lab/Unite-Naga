@@ -87,8 +87,11 @@ create unique index if not exists shop_memberships_provider_payment_unique
   on public.shop_memberships(provider, provider_payment_id)
   where provider_payment_id is not null;
 
+create sequence if not exists public.unite_naga_product_code_seq;
+
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
+  product_code text not null unique default ('UNP-' || lpad(nextval('public.unite_naga_product_code_seq')::text, 8, '0')),
   shop_id uuid not null references public.shops(id) on delete restrict,
   name text not null check (char_length(trim(name)) between 2 and 140),
   description text,
@@ -114,6 +117,26 @@ alter table public.products enable row level security;
 create schema if not exists private;
 revoke all on schema private from public;
 grant usage on schema private to anon, authenticated;
+
+create or replace function private.unite_naga_assign_product_code()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $
+begin
+  if tg_op = 'INSERT' then
+    new.product_code := 'UNP-' || lpad(nextval('public.unite_naga_product_code_seq')::text, 8, '0');
+  elsif new.product_code is distinct from old.product_code then
+    new.product_code := old.product_code;
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.unite_naga_assign_product_code() from public, anon, authenticated;
+grant usage, select on sequence public.unite_naga_product_code_seq to authenticated;
+create trigger products_assign_product_code
+before insert or update on public.products
+for each row execute function private.unite_naga_assign_product_code();
 
 create or replace function private.unite_naga_is_shop_owner(p_shop_id uuid)
 returns boolean language sql stable security definer
@@ -242,6 +265,7 @@ create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.orders(id) on delete restrict,
   product_id uuid not null references public.products(id) on delete restrict,
+  product_code text not null,
   shop_id uuid not null references public.shops(id) on delete restrict,
   product_name text not null,
   quantity integer not null check (quantity between 1 and 50),
