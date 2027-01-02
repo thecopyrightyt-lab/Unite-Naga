@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
   if (existing) return json({ order: existing, reused: true });
 
   const ids = [...quantities.keys()];
-  const { data: products, error: productError } = await admin.from("products").select("id,shop_id,name,price_inr,is_available,is_visible").in("id", ids);
+  const { data: products, error: productError } = await admin.from("products").select("id,shop_id,name,product_code,price_inr,is_available,is_visible").in("id", ids);
   if (productError || !products || products.length !== ids.length) return json({ error: "One or more products are no longer available." }, 409);
   if (products.some(p => !p.is_available || !p.is_visible)) return json({ error: "One or more products are unavailable." }, 409);
 
@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
   const orderItems = ids.map(id => {
     const product = productMap.get(id)!;
     const quantity = quantities.get(id)!;
-    return { product_id: product.id, shop_id: product.shop_id, product_name: product.name, quantity, unit_price_inr: product.price_inr, line_total_inr: product.price_inr * quantity };
+    return { product_id: product.id, product_code: product.product_code, shop_id: product.shop_id, product_name: product.name, quantity, unit_price_inr: product.price_inr, line_total_inr: product.price_inr * quantity };
   });
   const subtotal = orderItems.reduce((sum, item) => sum + item.line_total_inr, 0);
   if (!Number.isSafeInteger(subtotal) || subtotal < 1 || subtotal > 10000000) return json({ error: "Order total is outside the allowed range." }, 400);
