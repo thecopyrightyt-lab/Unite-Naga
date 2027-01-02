@@ -694,12 +694,12 @@ body{background:radial-gradient(ellipse at 50% -15%,#34302a 0%,#1b1d21 42%,#1719
     <section class="seller-auth-box" id="sellerAuthBox">
       <div id="sellerSignedOut">
         <h3>Business Account sign in</h3>
-        <p class="note">Sign in with Google or your phone number and app password. Phone sign-up requires SMS delivery to be configured.</p>
+        <p class="note">Sign in with Google or verify your phone number using a one-time SMS code. New business accounts also need your name.</p>
         <button class="primary" type="button" id="googleSellerLogin">Continue with Google</button>
         <form id="sellerPhoneForm" style="margin-top:14px">
           <div class="field"><label>Your name (for new accounts)</label><input id="sellerAuthName" maxlength="100" placeholder="Your full name"></div>
           <div class="field"><label>Phone number with country code</label><input id="sellerAuthPhone" type="tel" required placeholder="+91XXXXXXXXXX"></div>
-          <div class="field"><label>App password</label><input id="sellerAuthPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div>
+          
           <div class="formrow"><button class="primary" type="button" id="sellerPhoneSignIn">Sign in</button><button class="navbtn" type="button" id="sellerPhoneSignUp">Create account</button></div>
         </form>
         <div id="sellerOtpBox" class="hide" style="margin-top:14px">
