@@ -1148,14 +1148,14 @@ $('sellerOrderFilters')?.addEventListener('click',e=>{const b=e.target.closest('
 async function loadSellerProducts(){
  if(!signedInUser||!shops.length){items=[];renderInventory();renderProducts();return}
  const ids=shops.map(x=>x.id);
- const {data,error}=await uniteNagaDb.from('products').select('id,shop_id,name,description,category,price_inr,image_url,is_available,is_visible').in('shop_id',ids);
+ const {data,error}=await uniteNagaDb.from('products').select('id,product_code,shop_id,name,description,category,price_inr,image_url,is_available,is_visible').in('shop_id',ids);
  if(error){toast('Could not load products: '+error.message);return}
  items=(data||[]).map(p=>({id:p.id,product_code:p.product_code||productDisplayCode(p.id),shop_id:p.shop_id,name:p.name,category:p.category,price:p.price_inr,emoji:'🛍️',shop:shops.find(x=>x.id===p.shop_id)?.name||'My shop',desc:p.description||'',image:p.image_url||'',available:p.is_available,visible:p.is_visible,tag:'new'}));
  renderInventory();renderProducts();
 }
 async function loadPublicCatalogue(){
  const notice=$('demoCatalogNotice');
- const {data,error}=await uniteNagaDb.from('products').select('id,shop_id,name,description,category,price_inr,image_url,is_available,is_visible,shops(name)').eq('is_visible',true).eq('is_available',true);
+ const {data,error}=await uniteNagaDb.from('products').select('id,product_code,shop_id,name,description,category,price_inr,image_url,is_available,is_visible,shops(name)').eq('is_visible',true).eq('is_available',true);
  if(error||!Array.isArray(data)||data.length===0){
   if(error)console.warn('Public catalogue unavailable; using clearly labelled presentation samples.',error.message);
   items=starter.map(x=>({...x,demo:true}));
@@ -1283,7 +1283,7 @@ async function customerAccountResendOtp(){const phone=customerPendingPhone||norm
 async function loadCustomerOrders(){
  if(!signedInUser){orders=[];$('ordersList').innerHTML='<p class="note">Sign in to view your order history.</p>';return}
  $('ordersList').innerHTML='<p class="note">Loading your orders…</p>';
- const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_id,shop_id,product_name,quantity,shops(name))').order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await uniteNagaDb.from('orders').select('id,order_number,status,payment_status,total_inr,created_at,order_items(product_id,product_code,shop_id,product_name,quantity,shops(name))').order('created_at',{ascending:false}).limit(50);
  if(error){$('ordersList').innerHTML='<div class="admin-placeholder"><b>Could not load order history</b><p>'+escapeHtml(error.message||'Please refresh and try again.')+'</p></div>';return}
  const rows=data||[],ids=rows.map(o=>o.id);
  let fulfilmentMap=new Map();
@@ -1296,7 +1296,7 @@ async function loadCustomerOrders(){
   (o.order_items||[]).forEach(i=>{
    const key=String(i.shop_id||'unknown');
    if(!groups.has(key))groups.set(key,{shopId:i.shop_id,shopName:i.shops?.name||'Local shop',fulfilmentStatus:fulfilmentMap.get(o.id+'|'+key)||null,items:[]});
-   groups.get(key).items.push({name:i.product_name,productCode:productDisplayCode(i.product_id),quantity:i.quantity});
+   groups.get(key).items.push({name:i.product_name,productCode:i.product_code||productDisplayCode(i.product_id),quantity:i.quantity});
   });
   return {id:o.order_number,dbId:o.id,total:o.total_inr,status:o.status,paymentStatus:o.payment_status,createdAt:new Date(o.created_at).getTime(),shopGroups:Array.from(groups.values())};
  });
